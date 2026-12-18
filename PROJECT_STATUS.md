@@ -2,14 +2,14 @@
 
 Updated: 2026-12-18
 
-- **Phase:** M0 measurements complete; waiting for the owner's review
+- **Phase:** M0 reviewed by the owner, who agreed with the technology stack and M1 scope; M1 is planned in `M1_PLAN.md`
 - **Code:** benchmark scripts only, no application code
 - **Next if approved:** M1 reader, as proposed in `M0_RESULTS.md`
-- **Blocked on:** owner approval of M1. Do not start it automatically.
+- **Blocked on:** the owner's real-book totals and explicit approval of M1. Do not start it before both.
 
 ## Open items
 1. Owner: hand-check the real-book sample in `benchmarks/local/mml_review/review.html`.
-2. Owner: approve D-011 to D-016 and the M1 scope.
+2. Owner: approve M1 and D-017 to D-022, as proposed in `M1_PLAN.md`.
 
 ## Known issues
 - Free RAM falls to a few megabytes while models run.

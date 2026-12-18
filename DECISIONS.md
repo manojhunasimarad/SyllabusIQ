@@ -27,3 +27,5 @@ Evidence for each entry is in `M0_RESULTS.md`.
 | D-014 | Extraction uses PyMuPDF lines with our own grouping rules, plus a manual correction tool | 95% of held-out synthetic paragraphs, against 44% for raw blocks | Real-book check falls short of 95% |
 | D-015 | Hints come from stored rubrics and are checked by code for leaked answers | Three of four model-written hints gave the answer away | A model passes a larger hint test |
 | D-016 | Vector storage sits behind a small interface (add, delete, search) | Owner requirement; allows another backend later | Never |
+
+On 2026-12-18 the owner reviewed M0 and agreed with the selected technology stack and M1 scope. `M1_PLAN.md` proposes D-017 to D-022, to be added here when M1 is approved.

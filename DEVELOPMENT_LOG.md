@@ -17,3 +17,8 @@
 - Book text was processed locally and only counts were printed.
 - Fixed during the work: position markers recorded before paragraphs began; tall brackets dropped as control characters.
 - Not done: hand check of the real-book sample.
+
+## 2026-12-18: M1 planning
+- Wrote `M1_PLAN.md`. No application code was written and nothing was installed.
+- Ran the plan's migration SQL on a throwaway database: reached version 4, rolled back a failing migration, rejected 8 of 8 invalid rows, left no rows after deleting a book.
+- Checked coordinates on a synthetic cropped page at four rotations. PyMuPDF text coordinates were constant; its transformation matrix lost the crop offset when the page was rotated.
