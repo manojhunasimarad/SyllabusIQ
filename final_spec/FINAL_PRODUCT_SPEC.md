@@ -1,6 +1,6 @@
 # SyllabusIQ: final product specification
 
-18 December 2026. Proposed for approval. Nothing has been built. Where this set and `strategy_v2/` differ, this set is the current proposal. The earlier documents are unchanged.
+18 December 2026, corrected the same day before R0. Proposed for approval. Nothing has been built. Where this set and `strategy_v2/` differ, this set is the current proposal. The earlier documents are unchanged. [FINAL_CONSISTENCY_REVIEW.md](FINAL_CONSISTENCY_REVIEW.md) lists every correction.
 
 ## Recommendation in brief
 
@@ -15,9 +15,9 @@ Your seven challenges exposed real weaknesses in V2. These are the changes that 
 | V2 said | Now | Why |
 |---|---|---|
 | Seven capability types | **Five skills**, plus two conditions: how unfamiliar the question was, and how the answer was delivered | Transfer and communication describe *how* you performed. They are not separate kinds of knowledge |
-| One opening, varied by a diagnostic | **Three entry paths**, chosen separately for each concept | The same student can be new to SVD and rusty on projection |
-| Three questions per capability | **Four**, with numeric questions as templates | Three run out: one to place you, one to check, two to retest |
-| 12 concepts, 108 items | **9 concepts**, about 72 written questions and 18 templates | Comparing six pairs of concepts needs only six new packs. The other six concepts use your usual method |
+| One opening, varied by a diagnostic | **Three entry paths**, chosen by performance. Release 1 has two: first learning and revision. Interview or exam preparation is release 2 | The same student can be new to SVD and rusty on projection |
+| Three questions per capability | **Four** for each written skill. Compute uses two numeric templates | Three run out: one to place you, one to check, two to retest |
+| 12 concepts, 108 items | **9 concepts**, with 72 written questions and 18 numeric templates | Comparing six pairs of concepts needs only six new packs. The other six concepts use your usual method |
 | "Holding" after two passes three days apart | Two passes **at least seven days apart** | Three days is weak evidence of keeping something |
 | Success if 10 points better and ahead in 4 of 6 pairs | Ahead in 5 or 6 pairs, and only a signal to continue, **never proof** | With no real effect, chance alone gives 4 or more wins about 34% of the time |
 | You check every question, and you are the test student | **Someone else**, or published exercises, must supply your final test | You cannot be fairly tested on questions you have checked |
@@ -43,14 +43,14 @@ flowchart LR
   T -->|missed| X[Repair that point]
   X --> C
   T -->|shown again| E[Evidence]
-  E --> M[Mixed mock round]
+  E -.-> M[Mixed mock round, release 2]
 ```
 
 ## The six-week question, answered
 
 You have 84 hours. Keeping one day a week free for catching up leaves 72. V2 gave 26 of those to concepts, and the rest to coding, system design, mock interviews and project stories. That split remains.
 
-The three paths change how far 26 hours goes. **This example uses assumed times and an assumed mix, not measurements:**
+This describes the full product, not release 1. The starting point of each concept changes how far 26 hours goes. **This example uses assumed times and an assumed mix, not measurements:**
 
 | Path | Minutes each, with retests | Concepts | Hours |
 |---|---|---|---|
@@ -65,11 +65,11 @@ If everything were new, only about 22 concepts would fit. Placing you correctly 
 |---|---|
 | Learn first? | The missing prerequisite that unlocks the most planned concepts |
 | Read? | Only the pages for the point you missed. New concepts get the full section |
-| Understand deeply? | Each concept has two to four target skills, set by the goal |
+| Understand deeply? | Each concept has target skills. In release 1 every concept has three |
 | Practise? | The target skills you have not yet shown |
 | Skip? | Everything below a visible cut line, and reading for concepts you have already shown |
 | Revise? | What is due, with a different question each time |
-| Ready? | Evidence per skill, untested skills listed by name, and mock rounds |
+| Ready? | Evidence per skill, untested skills listed by name, and mock rounds from release 2 |
 
 The first release demonstrates this on nine concepts. It does **not** yet cover a whole interview.
 
@@ -77,8 +77,8 @@ The first release demonstrates this on nine concepts. It does **not** yet cover 
 
 **Included**
 
-- Goal, hours and placement.
-- Three entry paths.
+- Goal, optional date, hours and placement.
+- Two learning paths: first learning and revision.
 - A daily plan with one start button and a cut line.
 - Attempt, point-by-point marking, repair and retest.
 - Your PDF, opened at the right page.
@@ -86,9 +86,11 @@ The first release demonstrates this on nine concepts. It does **not** yet cover 
 - Checked hints, in order from smallest to largest.
 - Export and delete everything.
 
-**Not included:** live AI, highlighting, interview evidence, paragraph detection, search, other topics, coding practice.
+**Not included:** interview or exam mode, mixed rounds, timed or spoken answers, interview evidence, live AI, highlighting, paragraph detection, search, other topics, coding practice.
 
-**Next:** three marks, interview evidence with sources, and mock rounds.
+**Release 2:** marks, interview and exam preparation, mixed rounds, and interview evidence with sources.
+
+**The nine concepts** are the three from the paper trial, plus one from each of six pairs, chosen by coin. The [validation plan](FINAL_VALIDATION_PLAN.md) lists them.
 
 ## What makes it different
 
@@ -110,7 +112,7 @@ Release 1 needs a browser, a small Python server and one database file. It needs
 
 The product succeeds if students can do more, unaided, weeks later, for the same study time. [The validation plan](FINAL_VALIDATION_PLAN.md) sets out what each trial can and cannot show.
 
-**I would stop the project if** students in the paper trial would not use it again, if a pack keeps taking more than three hours to check, or if release 1 shows no advantage after one round of improvement.
+**I would stop the project if** students in the paper trial would not use it again, if a pack keeps taking more than three hours to check, or if release 1 shows no advantage, and still shows none after one improved repeat.
 
 ## Main risks
 
@@ -132,5 +134,8 @@ The product succeeds if students can do more, unaided, weeks later, for the same
 | [FINAL_ARCHITECTURE.md](FINAL_ARCHITECTURE.md) | System, content packs, answer checking and updates |
 | [FINAL_VALIDATION_PLAN.md](FINAL_VALIDATION_PLAN.md) | What to measure, and what it can prove |
 | [FINAL_IMPLEMENTATION_ROADMAP.md](FINAL_IMPLEMENTATION_ROADMAP.md) | Order, effort and gates |
-| [FINAL_DECISION_REGISTER.md](FINAL_DECISION_REGISTER.md) | Every major decision, and the three that need you |
+| [FINAL_DECISION_REGISTER.md](FINAL_DECISION_REGISTER.md) | Every major decision, with its evidence and limits |
+| [FINAL_DECISIONS_REQUIRED.md](FINAL_DECISIONS_REQUIRED.md) | The decisions that need you |
+| [FINAL_R0_CHECKLIST.md](FINAL_R0_CHECKLIST.md) | How to run the paper trial |
+| [FINAL_CONSISTENCY_REVIEW.md](FINAL_CONSISTENCY_REVIEW.md) | What was corrected before R0, and what remains uncertain |
 | [sample_pack/projection.yaml](sample_pack/projection.yaml) | One drafted concept. **Not yet checked by a person** |

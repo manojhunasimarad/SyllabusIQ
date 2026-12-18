@@ -6,6 +6,8 @@ Each section separates **evidence** (published findings) from **design choices**
 
 A path belongs to **a concept**, not to a student. The student states a goal, and then performance decides the path.
 
+**By release:** first learning and revision are in release 1. Interview and exam preparation, including every mixed, timed or spoken round, is in release 2.
+
 ### Placement
 
 Each concept in the plan gets one question. The student answers it, or presses "I don't know this yet".
@@ -22,7 +24,7 @@ Placement sorts; it does not certify. A solid result still counts as only one de
 
 ### How each path opens
 
-| | First learning | Revision | Interview or exam |
+| | First learning | Revision | Interview or exam (release 2) |
 |---|---|---|---|
 | **First thing seen** | A small problem to guess at | A question from memory | A short mixed round, with no topic names |
 | **Why** | Shows what the concept is for | Finds what is left | Finds gaps across the whole target |
@@ -60,7 +62,18 @@ Any of the five skills can be shown on a familiar or unfamiliar question, and wr
 
 V2's "compare" becomes Explain, "edge case" becomes Reason, and "apply" and "implement" become Use.
 
-**Two to four skills per concept.** Orthogonal projection targets Explain, Compute and Reason. A concept such as rank may need only State and Compute. The others show as "not a target", which is different from "not tested".
+**Skills per concept.** Not every skill suits every concept. Skills outside the target show as "not a target", which is different from "not tested".
+
+**In release 1, every concept targets exactly three skills: Compute and two written skills.** Projection uses Explain and Reason. Another concept may use State in place of either. This keeps packs comparable and the effort predictable. Later releases may use two to four.
+
+| | Per pack | Three R0 packs | Nine packs |
+|---|---|---|---|
+| Written questions (2 skills × 4) | 8 | 24 | 72 |
+| Numeric templates | 2 | 6 | 18 |
+| **Questions to check** | **10** | **30** | **90** |
+| Numeric variants (4 per template) | 8 | 24 | 72 |
+
+Each pack also has one prediction and one worked example, which are never scored. The final test questions for the R1a trial are separate and belong to no pack.
 
 - **Evidence:** a major US report describes mathematical proficiency as five interwoven strands [5]. Conceptual and procedural knowledge support each other in both directions [6].
 - **Limit:** neither shows that *my* five skills are separate abilities. They are useful labels for planning, not a psychological measurement.
@@ -75,9 +88,9 @@ Every attempt stores five plain facts:
 2. Had this question been seen before?
 3. How unfamiliar was it: **same** form, **changed**, or **unfamiliar**?
 4. Who or what checked it: code, test file, self, or another person?
-5. How was it delivered: written or spoken, timed or untimed?
+5. How was it delivered? In release 1, always written and untimed.
 
-A pass means **all essential points** were met. Minor omissions do not matter.
+A pass means **all essential points** were met, by valid reasoning. Minor omissions do not matter. Section 4 explains how answers are judged.
 
 ### What the student sees
 
@@ -91,13 +104,13 @@ A pass means **all essential points** were met. Minor omissions do not matter.
 
 After a miss, the seven days start again from the next pass. "Retest due" is a date beside the state, not a state, so nothing turns red because time has passed.
 
-Two badges may be added: **unfamiliar** and **spoken**. Each appears only if it was done.
+A badge, **unfamiliar**, appears if the skill was shown on an unfamiliar question. Release 2 adds **spoken**.
 
 ### Example
 
 ```
 Orthogonal projection
-  Explain    Holding       unfamiliar, spoken     self-marked
+  Explain    Holding       unfamiliar             self-marked
   Compute    Shown once                           checked by code
   Reason     Not tested
   State, Use: not targets for this goal
@@ -118,10 +131,63 @@ In words: "You have explained this twice, nine days apart, once on an unfamiliar
 
 Two days after the first pass, then at least seven days after that pass, then once more before the goal date if time allows. A miss brings repair, and a different question the next day.
 
+Four questions cover placement, the first check, and the first two retests. Any further retest reuses the oldest question, at least 14 days after it was last seen, or a new numeric variant. A pass on a question seen before cannot raise a state. A miss still counts, because it shows something was lost.
+
 - **Evidence:** spaced practice helps in mathematics, g = 0.28 [7]. Retrieval against restudy in mathematics is less certain: g = 0.18, with a range that includes zero, from seven studies [7]. In one study, recalling items once in each of three spaced sessions beat three times in one session, 68% against 26% a week later [8]. That is about recall, not mathematical skill.
 - **Design choice:** the exact gaps, which I chose for simplicity.
 
-## 4. Where AI belongs
+## 4. Judging answers
+
+### Three separate facts
+
+Each attempt records these separately. They are never combined into one score.
+
+| Fact | Values |
+|---|---|
+| **Answer** | Correct, close, incorrect, or not applicable |
+| **Reasoning** | Valid, partly valid, invalid, or not shown |
+| **Independence** | Unaided, or with help |
+
+Only an unaided attempt can be evidence. What else is needed depends on the skill being tested:
+
+| Skill | Needed for a pass |
+|---|---|
+| **Compute** | Correct answer, and no invalid method reported |
+| **Reason** | Every essential step of the argument is valid |
+| **State, Explain, Use** | All essential points, in any wording |
+
+A question tests one skill. A sound method on a Compute question is recorded, but does not count as Reason.
+
+### Difficult cases
+
+| Case | What happens |
+|---|---|
+| **Equivalent expressions** | Accepted if equal for every allowed input. In release 1 the student decides, helped by the item's list of accepted forms. Trying two or three values can disprove equality, but cannot prove it |
+| **Alternative valid derivation** | Accepted. The marking list says what an argument must **establish**, not which steps to use. The model solution is shown as "one way" |
+| **Different notation** | Accepted if it is consistent and clear. Each pack lists its symbols and common alternatives |
+| **Partly correct reasoning** | Recorded point by point. Not a pass. Only the missing point is repaired |
+| **Right answer, invalid reasoning** | Not a pass. After a correct number, the app shows the method and asks, "Did you use a valid method?" |
+| **Wrong answer, mostly sound reasoning** | Compute: not a pass, recorded as "method sound, slip", and another variant is offered. Reason: passes if the slip does not affect any essential step |
+| **Rounding** | See below |
+| **The student is unsure** | "I think mine is also right" marks the attempt **needs review**. It counts neither for nor against until it is settled |
+
+**Settling a "needs review" answer:** compare it again with what must be established, then ask another person or check the book. If the answer is valid, it passes, and the route is added to the pack's accepted list in its next revision.
+
+### Numbers
+
+- Packs store exact answers, such as 20/9.
+- Students may enter decimals or simple fractions. The question says "to two decimal places, or as a fraction".
+- Each part must be within **0.01** of the exact value.
+- Within 0.05, the app says "Close. Check your rounding", and allows one correction. This is not a miss.
+- Before use, a program checks that common mistakes do **not** pass. This removed two variants from the sample: in one, forgetting to divide still gave the right answer.
+
+The two limits suit answers of ordinary size. An item with very large or small answers sets its own.
+
+### What this cannot do
+
+Students judge their own reasoning in release 1, so an invalid argument can be passed by mistake. The app labels such evidence "self-marked". R0 and R1b measure how often a second person disagrees. The rules above are design choices and have not been tested.
+
+## 5. Where AI belongs
 
 ### The question
 
@@ -158,7 +224,7 @@ A live model is only needed to respond to **the student's own words**. In one st
 
 Alongside release 1, I would test one live feature outside the app: **rewording a checked hint on request**. The model gets the checked hint and the student's answer. It never decides what is correct.
 
-It may enter the app only if, in 100 trial outputs:
+It may enter the app, in release 4 unless you approve it earlier, only if in 100 trial outputs:
 
 - at most **1** contains a serious error. Even then the true rate could be about 5%;
 - at most **5** reveal the answer;
@@ -166,7 +232,7 @@ It may enter the app only if, in 100 trial outputs:
 
 It would be available after an attempt only, off by default, and would turn the next try at that question into practice. If it fails, nothing else in the product is affected.
 
-## 5. Motivation and load
+## 6. Motivation and load
 
 - One question on screen at a time, and one layer of help.
 - The first session ends with something the student can now do.
@@ -186,6 +252,7 @@ These are design choices, informed by the research but not proven by it.
 | More than 20% of Holding skills fail a later test | Require a third pass |
 | Students cannot tell the five skills apart | Merge State into Explain |
 | Students mark generously even with points | Show self-marked passes as weaker, or use a second marker |
+| "Needs review" is used on more than 1 in 5 written answers | The marking lists are too narrow. Rewrite them |
 
 ## Sources
 

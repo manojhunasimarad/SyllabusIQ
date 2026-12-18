@@ -1,6 +1,15 @@
 # Final UX specification
 
-These are paper prototypes of the eight flows you asked for. Print them, or show them on a screen, and walk a student through. **Nobody has tried them yet.**
+These are paper prototypes of the eight flows you asked for. **Nobody has tried them yet.**
+
+| Flow | Release | Shown to students in R0? |
+|---|---|---|
+| Starting, 1 First-time learning, 2 Revision | 1 | Yes |
+| 3 Interview or exam preparation | **2** | No |
+| 4 Daily plan, 5 Attempt, 6 Repair and retest, 7 Gaps and prerequisites | 1 | Yes |
+| 8 Highlighting marks | **2** | Only the comparison of three marks with seven colours |
+
+Release 1 has no interview or exam mode, mixed round, timer, spoken answer or interview evidence, and its screens must not mention them.
 
 ## Rules for every screen
 
@@ -21,7 +30,8 @@ Only three places exist: **Today**, **Concepts** and **Book**. Settings and expo
 |                                                          |
 |  > Learn something new                                   |
 |  > Refresh something I studied before                    |
-|  > Prepare for an interview or exam                      |
+|                                                          |
+|  Have a date in mind? (optional)   [ date ]              |
 +----------------------------------------------------------+
 ```
 
@@ -31,7 +41,9 @@ The choice sets which questions follow. It never decides what the student knows.
 |---|---|
 | Learn | Which topic? How much time today? |
 | Refresh | Which topics? |
-| Prepare | Interview or exam? Date, hours a day, rest day, target topics |
+| Either, with a date | Hours a day and rest day, so the plan can show a cut line |
+
+Release 2 adds a third choice, "Prepare for an interview or exam".
 
 **Placement** follows: one question per concept, at most six at a time. The rest continue on later days.
 
@@ -117,7 +129,9 @@ It begins with the question, not with the material.
 
 Nothing else is explained, because the student already has the rest.
 
-## 3. Interview or exam preparation
+## 3. Interview or exam preparation (release 2)
+
+**None of this is in release 1.** It is kept here so that the design is recorded.
 
 **The opening round** has four mixed questions in 20 minutes. Topics are not named.
 
@@ -141,7 +155,8 @@ Nothing else is explained, because the student already has the rest.
 - **Interview:** spoken answers, and follow-ups such as "why?" and "what if?".
 - **Exam:** written answers, timed like the paper, with topics from the syllabus.
 - Spoken answers are not recorded. The student marks them straight away from notes and memory.
-- The first release has this short round and the plan. Full mock rounds and interview evidence come in the second. PCA is shown for illustration and is not in the first nine concepts.
+- Interview evidence, with its source and label, appears here too.
+- PCA is only an illustration. It is not one of the nine release 1 concepts.
 
 ## 4. Daily study plan
 
@@ -151,7 +166,7 @@ Nothing else is explained, because the student already has the rest.
 |                                                          |
 |  First    2 quick retests                        12 min  |
 |  Then     Eigenvectors, new                      43 min  |
-|           because SVD and PCA depend on it               |
+|           because SVD depends on it                      |
 |                                                          |
 |                        [ Start ]                         |
 |                                                          |
@@ -159,7 +174,7 @@ Nothing else is explained, because the student already has the rest.
 +----------------------------------------------------------+
 ```
 
-- At most three lines. Coding and system design show as reserved time, practised elsewhere.
+- At most three lines. In release 2, interview plans also reserve time for coding and system design, practised elsewhere.
 - "Change today's plan" opens the full list with the cut line. It stays hidden otherwise.
 - After a gap: "Welcome back. Here are three quick questions to see where you are." It does not count missed days.
 
@@ -181,6 +196,7 @@ Nothing else is explained, because the student already has the rest.
 |                           |  square matrix with enough   |
 |                           |  independent eigenvectors    |
 |                           |      (yes) (partly) (no)     |
+|  [I think my answer is also right]                       |
 +----------------------------------------------------------+
 |  C  RESULT                                               |
 |  Shown: SVD exists for every matrix                      |
@@ -192,7 +208,26 @@ Nothing else is explained, because the student already has the rest.
 
 - The answer locks before the points appear.
 - "Partly" counts as not yet shown. It also selects what to repair.
-- A numeric answer is checked by code, and says so.
+- The points say what an answer must show. Any valid wording, notation or route is accepted.
+- "I think my answer is also right" saves the attempt as **needs review**. It counts neither way until settled.
+- For a derivation, the list shows what the argument must establish, and the model solution is headed "One way to do it".
+- A numeric answer is checked by code, and then the method is checked by the student:
+
+```
++----------------------------------------------------------+
+|  Your answer (1.5, 1.5, 0) is correct.  Checked by code  |
+|                                                          |
+|  One way: find b.x and b.b, divide, then multiply b.     |
+|  Did you use a valid method?                             |
+|       (yes)     (no, or I guessed)     (not sure)        |
++----------------------------------------------------------+
+```
+
+| Result | Message |
+|---|---|
+| Right answer, invalid method | "Right number, but not yet a reliable method. Let's fix that." |
+| Wrong answer, sound method | "Your method works. There's a slip in the arithmetic. Try another one?" |
+| Within rounding distance | "Close. Check your rounding." One correction is allowed |
 - Judging each idea separately [reduced overconfidence](https://doi.org/10.1080/17470218.2010.502239) about definitions students had recalled wrongly. Students were overconfident even when marking other people's answers, so this reduces the problem and does not solve it.
 
 ## 6. Repair and retest
@@ -311,4 +346,4 @@ Select text, then choose one. The menu has three options and nothing else.
 - Designed first for a laptop at 1366 × 768. At that width, the book and a question are never side by side.
 - Keyboard for everything, visible focus, 200% text size, reduced motion.
 - Our own mathematics is real text, so screen readers can use it. Book pages depend on the PDF.
-- Timers appear only in timed rounds, and can be hidden.
+- Release 1 has no timers. In release 2 they appear only in timed rounds, and can be hidden.

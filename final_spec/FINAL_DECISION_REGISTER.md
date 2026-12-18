@@ -6,19 +6,7 @@ Confidence is my own judgement. "Evidence" means published findings or our measu
 
 ## What needs you
 
-### A. Adopt this specification and start R0
-
-This replaces M1 to M6 and covers every decision below except F-14. R0 has no application code, and I would ask again before R1.
-
-### B. Replace the seven permanent colours with three marks (F-14)
-
-Your project instructions call the colours permanent, so I will not change them without your yes. R0 includes a quick comparison, and nothing depends on the answer until R2.
-
-### C. Can you find one other person?
-
-They would check some questions in R0, about an hour, and write and mark your final test in R1, about four hours. A classmate who knows linear algebra would do. Without them, the plan falls back on the book's own exercises and your own blind marking, and the result is weaker.
-
-I have decided everything else.
+[FINAL_DECISIONS_REQUIRED.md](FINAL_DECISIONS_REQUIRED.md) lists the decisions that need you, and when. I have decided everything else here, and you can overrule any of it.
 
 ## Product
 
@@ -32,16 +20,17 @@ I have decided everything else.
 
 ### F-02. Nine concepts in the first release
 
-- **Rationale:** three for the paper trial and six for the comparison is the smallest set that answers the question.
+- **Rationale:** three for the paper trial, plus one from each of six pairs for the comparison, is the smallest set that answers the question. Each has two written skills and Compute, making 72 written questions and 18 templates in all.
 - **Evidence:** the effort estimate from one drafted pack.
 - **Confidence:** high.
 - **Limits:** too few for a real interview. The six chosen by coin will not form one neat topic.
-- **Would change it:** pack cost is well under, or over, the estimate.
+- **Would change it:** checking a pack takes well under 1.5 hours, or over 3.
 
 ## Learning
 
 ### F-03. Three entry paths, chosen per concept by performance
 
+- **Release:** first learning and revision in R1. Interview or exam preparation, with its mixed rounds, in R2.
 - **Rationale:** students know some concepts and not others. Goals should set the target, not the starting point.
 - **Evidence:** help that suits novices can slow those with strong knowledge, and the reverse.
 - **Confidence:** high on the principle, medium on one placement question being enough.
@@ -72,9 +61,9 @@ I have decided everything else.
 - **Limits:** most evidence is self-marked. Concepts learned late may not reach Holding before a deadline.
 - **Would change it:** more than 20% of Holding skills fail three weeks later.
 
-### F-07. Students mark themselves point by point
+### F-07. Students mark themselves point by point, and any valid route is accepted
 
-- **Rationale:** it works offline, without a model, and shows what a good answer contains.
+- **Rationale:** lists say what an answer must establish, not which steps to use. A disputed answer waits as "needs review". It works offline, without a model, and shows what a good answer contains.
 - **Evidence:** judging separate ideas reduced overconfidence about wrongly recalled definitions. That study did not test derivations.
 - **Confidence:** medium.
 - **Limits:** generosity remains likely.
@@ -114,6 +103,14 @@ I have decided everything else.
 - **Limits:** slightly more storage, and authors must label each change honestly.
 - **Would change it:** recalculating becomes slow or confusing in use.
 
+### F-17. Record the answer, the reasoning and independence separately
+
+- **Rationale:** a right number from a wrong method, and a sound argument with a slip, need different help.
+- **Evidence:** reasoning only. The rounding limits and the handling of each case are design choices.
+- **Confidence:** high on the separation, medium on the details.
+- **Limits:** in R1 the student still judges their own reasoning.
+- **Would change it:** R0 students find the extra question confusing, or "needs review" is used on more than 1 in 5 written answers.
+
 ## System and validation
 
 ### F-12. Local web app with SQLite. No parser, search, vectors, agents or model in R1
@@ -132,6 +129,15 @@ I have decided everything else.
 - **Limits:** we may continue with something that does not work, or stop something that does.
 - **Would change it:** enough students for a proper comparison.
 
+### F-18. R1 is accepted only when nine security and privacy tests pass
+
+- **Rationale:** the app will hold private answers and books, and other websites can try to reach a local server.
+- **Evidence:** requirements reused from `M1_PLAN.md`, plus new ones for YAML, restore, deletion and logs.
+- **Confidence:** high.
+- **Limits:** tests reduce risk but cannot prove that nothing ever leaks. None exists yet.
+- **Would change it:** a new threat or dependency adds a test. None should be dropped.
+- **Change from V2:** PDFs are opened in a separate process again (D-022), so that a damaged file cannot stop the app.
+
 ## Later releases
 
 ### F-14. Three marks: Key, Stuck and Practise (needs your approval)
@@ -140,7 +146,7 @@ I have decided everything else.
 - **Evidence:** highlighting your own text has a small average benefit. That three is the right number is a hypothesis.
 - **Confidence:** medium.
 - **Limits:** some students like rich categories. Tags remain possible.
-- **Would change it:** students in R0 prefer seven, or cannot place what they want to mark.
+- **Would change it:** the R0 comparison favours seven, or students cannot place what they want to mark.
 
 ### F-15. Interview evidence is pasted by the student, with a source and label
 
@@ -152,7 +158,7 @@ I have decided everything else.
 
 ### F-16. Buy no hardware
 
-- **Rationale:** R1 to R3 need no GPU.
+- **Rationale:** R0 to R3 need no GPU.
 - **Evidence:** M0 measurements, and NVIDIA's support plans for the V100.
 - **Confidence:** high.
 - **Limits:** live AI would stay small and slow.
@@ -171,4 +177,4 @@ I have decided everything else.
 | V2-11 retests at 2, 7 and 14 days | Two days, then a week after the first pass, then before the date |
 | V2-20 models after tests | Kept. One small experiment moves earlier |
 
-V1 decisions are treated as [V2 proposed](../strategy_v2/ARCHITECTURAL_DECISIONS.md). In particular, D-014 (our extraction rules) would be withdrawn, and D-010 (FSRS) delayed.
+V1 decisions are treated as [V2 proposed](../strategy_v2/ARCHITECTURAL_DECISIONS.md). In particular, D-014 (our extraction rules) would be withdrawn, and D-010 (FSRS) delayed. The one exception is D-022, now kept by F-18.

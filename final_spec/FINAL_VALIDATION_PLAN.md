@@ -21,44 +21,84 @@
 
 A good result on one never stands in for another. In particular, time in the app is not learning.
 
+## Which concepts are used where
+
+The collection reaches nine packs in two steps:
+
+| Packs | Concepts | Written for | Used in |
+|---|---|---|---|
+| 1 to 3 | Orthogonal projection; eigenvalues and eigenvectors; singular value decomposition | R0 | R0 and R1b |
+| 4 to 9 | One from each of the six pairs below, chosen by coin | R1 | R1a and R1b |
+
+**The three R0 concepts are not part of the R1a comparison**, because you will already have studied them while checking. R1a compares 12 *other* concepts:
+
+| Pair | A | B | Gets a pack | Usual method |
+|---|---|---|---|---|
+| 1 | Rank and null space (2.6, 2.7) | Angles and orthonormal bases (3.4, 3.5) | Coin decides: pack 4 | The other one |
+| 2 | Determinant and trace (4.1) | Positive definite matrices and Cholesky (3.2, 4.3) | Coin decides: pack 5 | The other one |
+| 3 | Eigendecomposition (4.4) | Low-rank approximation (4.6) | Coin decides: pack 6 | The other one |
+| 4 | Gradients of vector functions (5.3) | Multivariate Taylor series (5.8) | Coin decides: pack 7 | The other one |
+| 5 | Covariance (6.4) | Bayes' theorem (6.3) | Coin decides: pack 8 | The other one |
+| 6 | Gradient descent (7.1) | Lagrange multipliers (7.2) | Coin decides: pack 9 | The other one |
+
+Numbers in brackets are sections of *Mathematics for Machine Learning*. So 3 + 6 = 9 packs, and 3 + 12 = 15 concepts appear somewhere in the programme.
+
+**Order matters:** pre-test, replace any pair you already know, toss the coins, record the result, and only then write packs 4 to 9. The coins have not been tossed.
+
 ## Stage R0: paper trial
 
-Three concepts: projection, eigenvectors and SVD.
+R0 uses paper and existing tools only. [FINAL_R0_CHECKLIST.md](FINAL_R0_CHECKLIST.md) gives the steps.
 
-**Part A: content.** You check the packs and record the time. A second person checks a third of the questions without seeing your notes.
+| R0 question | How it is answered |
+|---|---|
+| 1. Can we make reliable content at a reasonable cost? | Minutes per pack, and errors found |
+| 2. Can students understand and use the loop? | Three to five students on paper, returning for a retest |
+| 3. Are three marks or seven colours easier? | The same students try both |
+| 4. Can an independent reviewer verify the questions and answers? | A second person solves 10 of the 30 without seeing the answers |
+| 5. Is the approach worth testing in R1? | The decision rule below |
 
-**Part B: usability.** Three to five students who have not seen the content. Each uses the paper screens for one flow, thinking aloud, then returns two to three days later for a retest. Include at least one new learner and one reviser.
+**People:** the reviewer and the test students must be different people. Students have not seen the content, and include at least one new learner and one reviser.
 
 | Measure | Continue | Improve and repeat | Stop and rethink |
 |---|---|---|---|
-| Serious errors the second person finds after your check | 0 | 1 to 2 | 3 or more |
-| Checking time, by the third pack | Under 2 h | 2 to 3 h | Over 3 h |
+| Serious errors the reviewer finds in 10 questions | 0 | 1 to 2 | 3 or more |
+| Checking time, by the third pack | 2 h or less | Over 2, up to 3 h | Over 3 h |
 | Students who finish a flow without help | All, or all but one | About half | Most cannot |
 | Students who return for the retest | All, or all but one | About half | Fewer |
 | "Would you use this for your next topic?" | Most, with a specific reason | Mixed | Most say no |
 
-With five people these are **warnings, not statistics**.
+A **serious error** is a wrong answer, a false statement, a question with no clear answer, or a marking list that rejects a valid answer.
+
+**Decision rule:**
+
+- **Go to the R1 approval question** if every row is in the first column.
+- **Repeat only the weak part** if any row is in the second and none in the third.
+- **Stop and rethink** if any row is in the third.
+
+The marks comparison does not affect this decision. It settles the design of R2.
+
+**What R0 cannot show:** that students learn more. With three to five people, these are **warnings, not statistics**. Finding no error in 10 questions still allows a true error rate of about 25%.
+
+### Comparing the marks
+
+Each student marks two short pages of similar difficulty, written by us. They use three marks on one and seven colours on the other. Half start with each. Afterwards, with the key hidden, they say what five of their own marks meant.
+
+| Outcome | Decision |
+|---|---|
+| Most prefer three marks, and recall their meaning at least as well | Use three |
+| Most prefer seven, and recall their meaning at least as well | Keep seven |
+| Anything else | No clear answer. Your preference decides |
 
 ## Stage R1a: your own trial
 
 **Purpose:** find out whether the method is promising enough to continue. It cannot prove that it works.
 
-1. **Choose 12 concepts you have not recently studied**, as six pairs of similar difficulty. A short pre-test finds pairs you already know, and those are replaced. The suggested pool comes from chapters 2 to 7 of *Mathematics for Machine Learning*, because only those chapters have exercises.
-
-| Pair | A | B |
-|---|---|---|
-| 1 | Rank and null space (2.6, 2.7) | Angles and orthonormal bases (3.4, 3.5) |
-| 2 | Determinant and trace (4.1) | Positive definite matrices and Cholesky (3.2, 4.3) |
-| 3 | Eigendecomposition (4.4) | Low-rank approximation (4.6) |
-| 4 | Gradients of vector functions (5.3) | Multivariate Taylor series (5.8) |
-| 5 | Covariance (6.4) | Bayes' theorem (6.3) |
-| 6 | Gradient descent (7.1) | Lagrange multipliers (7.2) |
-
+1. **Use the 12 paired concepts above.** A short pre-test finds pairs you already know, and those are replaced. All come from chapters 2 to 7 of *Mathematics for Machine Learning*, because only those chapters have exercises.
 2. **A coin picks** which of each pair uses SyllabusIQ. Only those six need packs.
 3. **Equal total time**, including retests. The other six use your normal method, and you may review them whenever you like within that time.
 4. **Final questions are unseen.** There are two per concept at 7 days and two different ones at 21 days. Each time, one has a familiar form and one is unfamiliar.
 5. **They come from someone else**: a classmate or instructor. If nobody is available, they are picked by coin from the book's exercises and stay unseen until test day. Where no suitable exercise exists, replace the pair.
-6. **Marked blind.** Answers are typed and shuffled, with the method hidden. Someone else marks them if possible.
+6. **Marked blind.** Answers are typed and shuffled, with the method hidden. Someone else marks them if possible. The 48 final questions are separate from the 90 pack questions.
 7. **Written down first:** pairs, questions, marking points, times and the rule below.
 
 **Who checks the six packs?** You can, because the final questions are separate. But solving questions while checking is also study. Count that time in SyllabusIQ's share, or have the other person check the packs.
@@ -69,7 +109,9 @@ With five people these are **warnings, not statistics**.
 |---|---|
 | At least 10 points out of 100 better on average, and ahead in 5 or 6 pairs | Promising. Continue to the pilot |
 | Anything between | Unclear. Improve the weakest part once, and repeat with new concepts |
-| No better, or worse | Not promising. Pause building |
+| No better, or worse | Not promising. Pause building and find out why |
+
+Only **one** improved repeat is allowed, with new concepts. If it also shows no advantage, stop the project.
 
 **How to describe a good result:** "In one student, on 12 concepts, with the builder as the student, SyllabusIQ scored higher on average." Even 6 wins out of 6 would say nothing certain about other students.
 
@@ -77,11 +119,16 @@ With five people these are **warnings, not statistics**.
 
 - You will know which method you are using, and you want it to succeed.
 - Pairs are never perfectly equal, and some concepts help with others.
+- Pair 3 builds directly on the eigenvector and SVD packs from R0. Both sides benefit, but perhaps not equally. Report the result with and without it.
 - The app schedules retests, and your usual method may not. The trial compares the whole package, so it cannot say *which* part helped.
 
 ## Stage R1b: small pilot
 
-Six to eight classmates for three weeks, each with the same nine concepts and a real goal.
+Six to eight classmates for three weeks, after R1a looks promising.
+
+**All of them use the same nine packs:** the three from R0 and the six chosen by coin. The list and revisions are fixed before the first student starts. Only serious errors are corrected during the pilot, and every correction is recorded.
+
+Choose students who were not in R0. They can have an exam or interview date, but the app offers no interview or exam mode in this release.
 
 **It answers:** is it usable, do people return, is the content right, and could we run a proper study? **It does not answer:** does it work better than something else? There is no comparison group.
 
@@ -128,6 +175,8 @@ I calculated these for a simple two-sided paired test at the 5% level. Allow ext
 - Mark 30 answers again after two weeks, without seeing the first marks. A second person marks the same 30.
 - If students mark themselves more than 10 points higher, show self-marked evidence as weaker.
 - Report agreement separately for "met" and "missed". A high overall figure can hide the misses.
+- Report answers, reasoning and independence separately, as [the learning model](FINAL_LEARNING_MODEL.md) defines them.
+- Count "needs review" answers. Any valid route that the list would have rejected is a fault in the pack, not in the student.
 
 ### The evidence model
 
@@ -144,6 +193,10 @@ One error in 100 still allows a true rate of about 5%. That is why neither can a
 
 ### PDF extraction
 
-Not needed in the first two releases. The [V2 plan for seven separate measures](../strategy_v2/VALIDATION_STRATEGY.md) stands for when it is.
+Not needed in R1 or R2. The [V2 plan for seven separate measures](../strategy_v2/VALIDATION_STRATEGY.md) stands for when it is.
+
+### Security and privacy
+
+R1a does not start with real answers until conditions S-1 to S-9 in [the architecture](FINAL_ARCHITECTURE.md) pass.
 
 **All thresholds here are my proposals.** Fix them before each stage, and do not adjust them after seeing results.
