@@ -1,0 +1,136 @@
+# SyllabusIQ: final product specification
+
+18 December 2026. Proposed for approval. Nothing has been built. Where this set and `strategy_v2/` differ, this set is the current proposal. The earlier documents are unchanged.
+
+## Recommendation in brief
+
+**Build a study coach that picks your next step, makes you attempt it, repairs the gap from your own books, and tests you again later without help.** It reports what you have shown, and says just as clearly what has never been tested.
+
+The first release covers **nine checked concepts**, runs offline, and uses no live AI.
+
+## What changed since V2
+
+Your seven challenges exposed real weaknesses in V2. These are the changes that matter:
+
+| V2 said | Now | Why |
+|---|---|---|
+| Seven capability types | **Five skills**, plus two conditions: how unfamiliar the question was, and how the answer was delivered | Transfer and communication describe *how* you performed. They are not separate kinds of knowledge |
+| One opening, varied by a diagnostic | **Three entry paths**, chosen separately for each concept | The same student can be new to SVD and rusty on projection |
+| Three questions per capability | **Four**, with numeric questions as templates | Three run out: one to place you, one to check, two to retest |
+| 12 concepts, 108 items | **9 concepts**, about 72 written questions and 18 templates | Comparing six pairs of concepts needs only six new packs. The other six concepts use your usual method |
+| "Holding" after two passes three days apart | Two passes **at least seven days apart** | Three days is weak evidence of keeping something |
+| Success if 10 points better and ahead in 4 of 6 pairs | Ahead in 5 or 6 pairs, and only a signal to continue, **never proof** | With no real effect, chance alone gives 4 or more wins about 34% of the time |
+| You check every question, and you are the test student | **Someone else**, or published exercises, must supply your final test | You cannot be fairly tested on questions you have checked |
+| AI help arrives in release 4 | AI helps **write** hints now. A small live experiment can run beside release 1 | Pre-written hints can be checked before use. Live ones cannot |
+
+## Who it is for
+
+A student with a technical book, limited time and a date or goal. The first user is you: an engineer preparing for machine learning interviews alongside postgraduate study.
+
+It is not for complete beginners in mathematics, or for anyone who wants summaries in place of reading.
+
+## The product in one loop
+
+```mermaid
+flowchart LR
+  G[Goal, date, hours] --> P[Place each concept]
+  P -->|new| F[First learning]
+  P -->|rusty| R[Revision]
+  P -->|solid| T
+  F --> C[New question, book closed]
+  R --> C
+  C --> T[Retest days later]
+  T -->|missed| X[Repair that point]
+  X --> C
+  T -->|shown again| E[Evidence]
+  E --> M[Mixed mock round]
+```
+
+## The six-week question, answered
+
+You have 84 hours. Keeping one day a week free for catching up leaves 72. V2 gave 26 of those to concepts, and the rest to coding, system design, mock interviews and project stories. That split remains.
+
+The three paths change how far 26 hours goes. **This example uses assumed times and an assumed mix, not measurements:**
+
+| Path | Minutes each, with retests | Concepts | Hours |
+|---|---|---|---|
+| New | 70 | 13 | 15.2 |
+| Rusty | 30 | 17 | 8.5 |
+| Already solid | 10 | 14 | 2.3 |
+| **Total** | | **44** | **26** |
+
+If everything were new, only about 22 concepts would fit. Placing you correctly in week one could therefore save more time than any other feature.
+
+| Question | Answer |
+|---|---|
+| Learn first? | The missing prerequisite that unlocks the most planned concepts |
+| Read? | Only the pages for the point you missed. New concepts get the full section |
+| Understand deeply? | Each concept has two to four target skills, set by the goal |
+| Practise? | The target skills you have not yet shown |
+| Skip? | Everything below a visible cut line, and reading for concepts you have already shown |
+| Revise? | What is due, with a different question each time |
+| Ready? | Evidence per skill, untested skills listed by name, and mock rounds |
+
+The first release demonstrates this on nine concepts. It does **not** yet cover a whole interview.
+
+## First release
+
+**Included**
+
+- Goal, hours and placement.
+- Three entry paths.
+- A daily plan with one start button and a cut line.
+- Attempt, point-by-point marking, repair and retest.
+- Your PDF, opened at the right page.
+- A concept page showing what is shown, what is not, and what it depends on.
+- Checked hints, in order from smallest to largest.
+- Export and delete everything.
+
+**Not included:** live AI, highlighting, interview evidence, paragraph detection, search, other topics, coding practice.
+
+**Next:** three marks, interview evidence with sources, and mock rounds.
+
+## What makes it different
+
+I found no product that combines all five of these. Each exists separately elsewhere.
+
+1. It tells you what has **never been tested**, instead of hiding it in an average.
+2. It repairs gaps from **books you already own**.
+3. It plans backwards from a date, and **shows what it left out**.
+4. It tests explanation and derivation, as well as answers.
+5. It is private and works offline.
+
+**The honest comparison:** [Math Academy](https://mathacademy.com/courses/mathematics-for-machine-learning) is far ahead in breadth, with 301 mathematics topics, placement and spaced review. SyllabusIQ is only worth building if evidence of skill, your own books and interview preparation matter to you. If pure mathematics coverage is the goal, use Math Academy.
+
+## Does it fit your hardware?
+
+Release 1 needs a browser, a small Python server and one database file. It needs no GPU and loads no model. I expect the 8 GB laptop to be enough, and release 1 will measure it.
+
+## Success and failure
+
+The product succeeds if students can do more, unaided, weeks later, for the same study time. [The validation plan](FINAL_VALIDATION_PLAN.md) sets out what each trial can and cannot show.
+
+**I would stop the project if** students in the paper trial would not use it again, if a pack keeps taking more than three hours to check, or if release 1 shows no advantage after one round of improvement.
+
+## Main risks
+
+| Risk | Likelihood | Response |
+|---|---|---|
+| Checking content takes too long | High | Measure the first three packs; stop rule above |
+| Generous self-marking | High | Point-by-point marking, separate label, second marker on a sample |
+| No independent checker is available | Medium | Use published exercises as the final test |
+| Being wrong often is discouraging | Medium | Short sessions, honest wording, easier step after two misses |
+| The method helps less in mathematics than elsewhere | Medium | The [evidence is thinner there](FINAL_LEARNING_MODEL.md), so we test before building more |
+| Features creep back in | High | Release gates and the avoid list in [the roadmap](FINAL_IMPLEMENTATION_ROADMAP.md) |
+
+## The set
+
+| Document | Answers |
+|---|---|
+| [FINAL_LEARNING_MODEL.md](FINAL_LEARNING_MODEL.md) | Entry paths, skills, evidence and the role of AI |
+| [FINAL_UX_SPEC.md](FINAL_UX_SPEC.md) | Screens and wording |
+| [FINAL_ARCHITECTURE.md](FINAL_ARCHITECTURE.md) | System, content packs, answer checking and updates |
+| [FINAL_VALIDATION_PLAN.md](FINAL_VALIDATION_PLAN.md) | What to measure, and what it can prove |
+| [FINAL_IMPLEMENTATION_ROADMAP.md](FINAL_IMPLEMENTATION_ROADMAP.md) | Order, effort and gates |
+| [FINAL_DECISION_REGISTER.md](FINAL_DECISION_REGISTER.md) | Every major decision, and the three that need you |
+| [sample_pack/projection.yaml](sample_pack/projection.yaml) | One drafted concept. **Not yet checked by a person** |

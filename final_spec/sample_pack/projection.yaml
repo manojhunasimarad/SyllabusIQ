@@ -1,0 +1,152 @@
+# SAMPLE CONTENT, NOT YET CHECKED BY A PERSON.
+# Drafted by Claude on 2026-12-18 from general knowledge. It contains no text from any book.
+# Purpose: to test the pack structure and estimate the effort. Do not study from it yet.
+id: projection
+revision: 1
+title: Orthogonal projection
+status: draft
+checked_by: null
+needs: [inner-product, linear-independence]
+unlocks: [least-squares, pca]
+skills: [explain, compute, reason]
+
+# Each fact is written once. Everything else points to it by its ID.
+points:
+  closest:
+    text: The orthogonal projection of x onto a subspace U is the one vector in U that is closest to x.
+    hint: Imagine walking around inside U. Where would you stop to be nearest to x?
+    misconception: Any vector in U that looks near x will do.
+  residual:
+    text: The leftover x - p is orthogonal to every vector in U.
+    hint: If the leftover still leaned along U, could you get closer?
+    misconception: The leftover is only orthogonal to p.
+  line:
+    text: Onto the line spanned by a nonzero vector b, the projection is p = (b.x / b.b) b.
+    hint: The answer must be some multiple of b. Which multiple makes the leftover orthogonal to b?
+    misconception: Forgetting to divide by b.b when b is not a unit vector.
+  matrix:
+    text: If the columns of B are a basis of U, then P = B (B'B)^-1 B' projects onto U.
+    hint: Write p as B times unknown coordinates, then use what you know about the leftover.
+    misconception: Using BB' when the columns are not orthonormal.
+  repeat:
+    text: Projecting twice changes nothing, so PP = P.
+    hint: Where is p already?
+    misconception: A second projection moves the vector again.
+  orthonormal:
+    text: If the columns of B are orthonormal, then B'B = I and P = BB'.
+    hint: What is B'B when the columns are orthonormal?
+    misconception: B'B = I implies BB' = I even when B is not square.
+  independent:
+    text: B'B is invertible exactly when the columns of B are linearly independent.
+    hint: What happens to B'Bc when Bc = 0 for some nonzero c?
+    misconception: B'B is always invertible because it is square.
+  fit:
+    text: In least squares, the fitted values are the projection of y onto the column space of the data matrix.
+    hint: Every possible prediction is a combination of which vectors?
+    misconception: The data points themselves are projected vertically onto the column space.
+
+explanation:
+  uses: [closest, residual]
+  text: >
+    Put a lamp directly above a table. A pencil held in the air casts a shadow on the table, and
+    the shadow's tip is the point of the table closest to the pencil's tip. The line joining the two
+    tips meets the table at a right angle. Orthogonal projection does the same thing in any
+    number of dimensions. The table is the subspace, the shadow is the projection, and the
+    joining line is the leftover.
+
+prediction:   # shown before a first lesson; never counted
+  question: >
+    A straight road passes through the origin along (1, 1). You stand at (4, 0).
+    Guess which point on the road is nearest to you, and say why.
+  answer: "(2, 2). The path from you to the road should meet it at a right angle."
+
+worked_example:
+  question: Project x = (6, 0, 3) onto the plane spanned by (1, 0, 1) and (0, 1, 1).
+  steps:
+    - {do: "Put the spanning vectors in the columns of B.", why: "Any vector in the plane is B c."}
+    - {do: "B'B = [[2, 1], [1, 2]] and B'x = (9, 3).", why: "The leftover must be orthogonal to both columns.", points: [residual]}
+    - {do: "Solve B'B c = B'x to get c = (5, -1).", why: "These are coordinates in the plane, not the answer yet.", leave_blank: true}
+    - {do: "p = B c = (5, -1, 4).", why: "This is a vector in the original space.", points: [matrix]}
+    - {do: "Check: the leftover is (1, 1, -1), and its product with each spanning vector is 0.", why: "This is the quickest way to catch a mistake.", points: [residual]}
+
+items:
+  - id: projection-explain-1
+    skill: explain
+    distance: same
+    question: In your own words, what is the orthogonal projection of x onto a subspace U? What is special about the leftover?
+    essential: [closest, residual]
+    answer: It is the vector in U closest to x. The leftover x - p is orthogonal to everything in U.
+  - id: projection-explain-2
+    skill: explain
+    distance: changed
+    question: You project x onto U and get p. You then project p onto U. What do you get, and why?
+    essential: [repeat]
+    answer: You get p again. It is already in U, so the closest vector in U to p is p itself.
+  - id: projection-explain-3
+    skill: explain
+    distance: changed
+    question: A friend projects x onto a plane by writing P = BB'. When is this right, and when is it wrong?
+    essential: [orthonormal, matrix]
+    answer: It is right when the columns of B are orthonormal. Otherwise the factor (B'B)^-1 is needed.
+  - id: projection-explain-4
+    skill: explain
+    distance: unfamiliar
+    question: >
+      You fit a straight line to 50 points by least squares. Where is the projection?
+      Say which vector is projected, onto what, and what the residuals are.
+    essential: [fit, residual]
+    answer: >
+      The vector of 50 target values is projected onto the space spanned by the columns of the data matrix,
+      here a column of ones and the inputs. The residuals are the leftover, orthogonal to both columns.
+
+  - id: projection-reason-1
+    skill: reason
+    distance: same
+    question: Starting only from "the leftover is orthogonal to b", derive the projection of x onto the line spanned by b.
+    essential: [line]
+    key_steps: ["p = c b", "b.(x - c b) = 0", "c = b.x / b.b, valid because b is nonzero"]
+  - id: projection-reason-2
+    skill: reason
+    distance: changed
+    question: Derive the projection matrix onto the column space of B. State what you need to assume about B.
+    essential: [matrix, independent]
+    key_steps: ["p = B c", "B'(x - B c) = 0", "c = (B'B)^-1 B'x", "needs independent columns"]
+  - id: projection-reason-3
+    skill: reason
+    distance: changed
+    question: Prove that no other vector u in U is closer to x than p is.
+    essential: [closest, residual]
+    key_steps: ["x - u = (x - p) + (p - u)", "p - u is in U, so the two parts are orthogonal", "|x - u|^2 = |x - p|^2 + |p - u|^2, which is at least |x - p|^2"]
+  - id: projection-reason-4
+    skill: reason
+    distance: unfamiliar
+    question: >
+      A square matrix P satisfies PP = P but is not symmetric. Can it be an orthogonal projection?
+      Give an example, or prove that it cannot.
+    essential: [residual]
+    key_steps: ["Orthogonal leftover for all x and y: (Py).(x - Px) = 0", "so P'(I - P) = 0, giving P' = P'P", "P'P is symmetric, so P = P'", "Therefore it cannot. It projects, but at a slant"]
+
+  - id: projection-compute-line
+    skill: compute
+    distance: same
+    template: "Project x = {x} onto the line spanned by b = {b}."
+    essential: [line]
+    check: vector_equal
+    variants:
+      - {x: [1, 2, 2], b: [1, 1, 0], answer: [1.5, 1.5, 0]}
+      - {x: [3, 1], b: [2, 1], answer: [2.8, 1.4]}
+      - {x: [0, 5, 5], b: [1, 2, 2], answer: [2.2222, 4.4444, 4.4444]}
+      - {x: [4, -2], b: [1, 2], answer: [0, 0]}
+  - id: projection-compute-plane
+    skill: compute
+    distance: changed
+    template: "Project x = {x} onto the plane spanned by {b1} and {b2}."
+    essential: [matrix]
+    check: vector_equal
+    variants:
+      - {x: [6, 0, 0], b1: [1, 1, 1], b2: [0, 1, 2], answer: [5, 2, -1]}
+      - {x: [1, 2, 4], b1: [1, 0, 0], b2: [0, 1, 1], answer: [1, 3, 3]}
+      - {x: [1, 0, 0], b1: [1, 0, 1], b2: [0, 1, 1], answer: [0.6667, -0.3333, 0.3333]}
+
+book_links:
+  - {book: mml-2024-01-15, section: "3.8", printed_page: 81, confirmed: false}
