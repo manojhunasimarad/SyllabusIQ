@@ -1,0 +1,32 @@
+# Books, papers and anything extracted from them
+*.pdf
+/data/
+/private/
+
+# Databases, vectors and models
+*.db
+*.sqlite*
+*.npy
+*.npz
+*.gguf
+
+# Local results that may contain book text
+benchmarks/local/
+
+# Python, Node, editors
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.env*
+.vscode/
+.claude/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
