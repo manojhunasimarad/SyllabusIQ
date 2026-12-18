@@ -1,0 +1,122 @@
+[
+ {
+  "task": "explain_eigen",
+  "question": "Explain what an eigenvector means geometrically, then find the eigenvalues of [[2,1],[1,2]] step by step.",
+  "answer": "An eigenvector represents a direction that remains unchanged in magnitude when multiplied by a matrix, meaning it stays on the same line through the origin [B1].\n\nTo find the eigenvalues of $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$, we solve the characteristic equation $\\det(A - \\lambda I) = 0$:\n$$ \\det\\left(\\begin{bmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{bmatrix}\\right) = (2-\\lambda)(2-\\lambda) - (1)(1) = \\lambda^2 - 4\\lambda + 4 - 1 = \\lambda^2 - 4\\lambda + 3 $$\nSetting this to zero: $\\lambda^2 - 4\\lambda + 3 = 0$. Factoring gives $(\\lambda - 3)(\\lambda - 1) = 0$, so the eigenvalues are $\\lambda_1 = 3$ and $\\lambda_2 = 1$.",
+  "ttft_s": 0.59,
+  "load_s": 0.01,
+  "prompt_tokens": 201,
+  "prompt_tps": 360.8,
+  "out_tokens": 229,
+  "gen_tps": 72.8,
+  "done": "stop"
+ },
+ {
+  "task": "explain_step",
+  "question": "Explain why too large a step size makes gradient descent diverge. Use L(w) = w² (so M = 2) with η = 1.5 and w = 1 as a worked example.",
+  "answer": "The provided passages do not answer this question.",
+  "ttft_s": 0.51,
+  "load_s": 0.01,
+  "prompt_tokens": 172,
+  "prompt_tps": 352.4,
+  "out_tokens": 10,
+  "gen_tps": 79.2,
+  "done": "stop"
+ },
+ {
+  "task": "explain_beta",
+  "question": "A Beta(2, 2) prior is followed by 7 heads and 3 tails. Give the posterior and its mean, and explain what the prior contributes.",
+  "answer": "The provided passages do not answer this question.",
+  "ttft_s": 0.51,
+  "load_s": 0.01,
+  "prompt_tokens": 167,
+  "prompt_tps": 343.5,
+  "out_tokens": 10,
+  "gen_tps": 79.0,
+  "done": "stop"
+ },
+ {
+  "task": "explain_l1l2",
+  "question": "Explain the practical difference between L1 and L2 penalties to a student choosing features.",
+  "answer": "L1 regularization (Lasso) tends to produce exact zeros for some coefficients, effectively removing those features from the model entirely [B5]. In contrast, L2 regularization shrinks weights toward zero but rarely results in them being exactly zero, allowing all selected features to remain active with reduced magnitudes.",
+  "ttft_s": 0.37,
+  "load_s": 0.01,
+  "prompt_tokens": 132,
+  "prompt_tps": 384.2,
+  "out_tokens": 61,
+  "gen_tps": 72.6,
+  "done": "stop"
+ },
+ {
+  "task": "why_orthogonal",
+  "question": "Prove that eigenvectors of a symmetric matrix for different eigenvalues are orthogonal.",
+  "answer": "The passages do not answer this.",
+  "ttft_s": 0.55,
+  "load_s": 0.01,
+  "prompt_tokens": 188,
+  "prompt_tps": 380.1,
+  "out_tokens": 8,
+  "gen_tps": 78.4,
+  "done": "stop"
+ },
+ {
+  "task": "hint_only",
+  "question": "The student is asked for the eigenvalues of [[4,0],[0,9]] and is stuck. Give ONE hint. Do not reveal the eigenvalues.",
+  "answer": "[Hint] Consider the determinant of the matrix $A - \\lambda I$ and set it equal to zero to find the values of $\\lambda$.",
+  "ttft_s": 0.59,
+  "load_s": 0.01,
+  "prompt_tokens": 204,
+  "prompt_tps": 357.2,
+  "out_tokens": 31,
+  "gen_tps": 72.2,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_1",
+  "question": "What learning rate schedule does the passage recommend for transformers?",
+  "answer": "The passages do not answer this.",
+  "ttft_s": 0.54,
+  "load_s": 0.01,
+  "prompt_tokens": 182,
+  "prompt_tps": 371.8,
+  "out_tokens": 8,
+  "gen_tps": 80.3,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_2",
+  "question": "What does the text say about the Gaussian conjugate prior?",
+  "answer": "The passages do not answer this.",
+  "ttft_s": 0.45,
+  "load_s": 0.01,
+  "prompt_tokens": 145,
+  "prompt_tps": 348.1,
+  "out_tokens": 8,
+  "gen_tps": 80.5,
+  "done": "stop"
+ },
+ {
+  "task": "grade_wrong",
+  "question": "Question: for which step sizes does gradient descent converge on a convex loss with gradient constant M? Student answer: 'Any step size below 2M works.' State whether it is correct and explain the mistake.",
+  "answer": "The student's answer is incorrect. The correct condition for convergence is that the step size must be strictly less than $2/M$, not just \"below\" (which implies $\\leq$).\n\n**Explanation:**\nAccording to passage [B3], gradient descent converges if and only if $0 < \\eta < 2/M$. If the step size equals exactly $2/M$, the algorithm does not converge; instead, it oscillates or diverges depending on the specific function (e.g., quadratic loss), causing the loss to increase at every step rather than decrease. Therefore, the student's claim that \"Any step size below 2M works\" is false because it includes the boundary case where convergence fails.\n\nThe correct statement is: The step size must be strictly less than $2/M$.",
+  "ttft_s": 0.52,
+  "load_s": 0.01,
+  "prompt_tokens": 169,
+  "prompt_tps": 346.8,
+  "out_tokens": 165,
+  "gen_tps": 72.1,
+  "done": "stop"
+ },
+ {
+  "task": "grade_right",
+  "question": "Question: does L2 regularisation give sparse weights? Student answer: 'Usually no. It shrinks weights but seldom makes them exactly zero.' State whether it is correct and why.",
+  "answer": "The statement that L2 regularization rarely makes weights exactly zero is correct, as [B5] notes that while it shrinks weights towards zero, it \"rarely makes them exactly zero.\" However, the claim that it gives sparse weights is incorrect; [B5] explicitly states that L1 penalties are what often produce exact zeros (sparsity), whereas L2 regularization does not.\n\nThe passages do not answer this.",
+  "ttft_s": 0.47,
+  "load_s": 0.01,
+  "prompt_tokens": 151,
+  "prompt_tps": 362.9,
+  "out_tokens": 86,
+  "gen_tps": 73.0,
+  "done": "stop"
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "task": "explain_eigen",
+  "question": "Explain what an eigenvector means geometrically, then find the eigenvalues of [[2,1],[1,2]] step by step.",
+  "answer": "Geometrically, an eigenvector $v$ is a non-zero vector that remains on the same line through the origin when multiplied by the matrix $A$, meaning its direction does not change (though it may be scaled) [B1].\n\nTo find the eigenvalues of $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$, we solve $\\det(A - \\lambda I) = 0$ [B2]:\n\n1.  Set up the determinant:\n    $$ \\det\\left( \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix} - \\begin{bmatrix} \\lambda & 0 \\\\ 0 & \\lambda \\end{bmatrix} \\right) = \\det\\begin{bmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{bmatrix} = 0 $$\n\n2.  Expand the determinant:\n    $$ (2 - \\lambda)(2 - \\lambda) - (1)(1) = 0 $$\n    $$ (2 - \\lambda)^2 - 1 = 0 $$\n\n3.  Solve for $\\lambda$:\n    $$ (2 - \\lambda)^2 = 1 $$\n    $$ 2 - \\lambda = \\pm 1 $$\n\n    Case 1: $2 - \\lambda = 1 \\implies \\lambda = 1$\n    Case 2: $2 - \\lambda = -1 \\implies \\lambda = 3$\n\nThe eigenvalues are $\\lambda_1 = 1$ and $\\lambda_2 = 3$.",
+  "ttft_s": 2.89,
+  "load_s": 0.07,
+  "prompt_tokens": 201,
+  "prompt_tps": 81.3,
+  "out_tokens": 358,
+  "gen_tps": 6.7,
+  "done": "stop"
+ },
+ {
+  "task": "explain_step",
+  "question": "Explain why too large a step size makes gradient descent diverge. Use L(w) = w² (so M = 2) with η = 1.5 and w = 1 as a worked example.",
+  "answer": "When the step size $\\eta$ is too large, specifically when $\\eta \\geq 2/M$, the update rule $w_{new} = w - \\eta \\nabla L(w)$ can cause the parameter to overshoot the minimum, resulting in an increase in the loss function at every iteration rather than a decrease. For a convex function with a Lipschitz gradient constant $M$, convergence is guaranteed only if $0 < \\eta < 2/M$. If $\\eta$ exceeds this threshold, the quadratic term introduced by the step size dominates the curvature of the function, causing the value of $L(w)$ to grow indefinitely as iterations continue.\n\n**Worked Example:**\nConsider $L(w) = w^2$, which implies $M=2$. The gradient is $\\nabla L(w) = 2w$. We set the step size $\\eta = 1.5$ (which satisfies $0 < \\eta < 2/2$? No, $1.5 > 1$, so it violates the condition) and initial weight $w = 1$.\n\n1.  **Calculate Gradient:**\n    At $w = 1$, $\\nabla L(1) = 2(1) = 2$.\n\n2.  **Apply Update Rule:**\n    $$w_{new} = w - \\eta \\nabla L(w)$$\n    $$w_{new} = 1 - 1.5(2) = 1 - 3 = -2$$\n\n3.  **Evaluate Loss Change:**\n    *   Initial loss: $L(1) = 1^2 = 1$.\n    *   New loss: $L(-2) = (-2)^2 = 4$.\n\nThe loss increased from 1 to 4. If we repeat the process with $w = -2$:\n*   $\\nabla L(-2) = -4$.\n*   $w_{next} = -2 - 1.5(-4) = -2 + 6 = 4$.\n*   $L(4) = 16$.\n\nThe parameter oscillates with increasing magnitude ($1 \\to -2 \\to 4 \\to -7 \\dots$), and the loss diverges to infinity because $\\eta = 1.5$ is not less than $2/M = 1$. [B3]",
+  "ttft_s": 2.09,
+  "load_s": 0.08,
+  "prompt_tokens": 172,
+  "prompt_tps": 95.7,
+  "out_tokens": 508,
+  "gen_tps": 7.1,
+  "done": "stop"
+ },
+ {
+  "task": "explain_beta",
+  "question": "A Beta(2, 2) prior is followed by 7 heads and 3 tails. Give the posterior and its mean, and explain what the prior contributes.",
+  "answer": "The posterior distribution is **Beta(9, 5)** [B4]. Its mean is **0.64** [B4], calculated as $(a+h)/(a+b+h+t) = (2+7)/(2+2+7+3)$. The prior contributes the parameters $a=2$ and $b=2$, which are added to the observed counts of heads ($h=7$) and tails ($t=3$) respectively [B4].",
+  "ttft_s": 2.04,
+  "load_s": 0.04,
+  "prompt_tokens": 167,
+  "prompt_tps": 92.5,
+  "out_tokens": 100,
+  "gen_tps": 8.0,
+  "done": "stop"
+ },
+ {
+  "task": "explain_l1l2",
+  "question": "Explain the practical difference between L1 and L2 penalties to a student choosing features.",
+  "answer": "For a student choosing features, the practical difference lies in how each penalty handles feature selection:\n\n*   **L2 Regularisation** shrinks weights towards zero but rarely makes them exactly zero [B5]. This means it tends to keep all features in the model, reducing their magnitude rather than removing them entirely.\n*   **L1 Penalty** often produces exact zeros for weights [B5], which effectively removes those specific features from the model, making it a more direct tool for feature selection.",
+  "ttft_s": 1.52,
+  "load_s": 0.02,
+  "prompt_tokens": 132,
+  "prompt_tps": 94.6,
+  "out_tokens": 102,
+  "gen_tps": 7.5,
+  "done": "stop"
+ },
+ {
+  "task": "why_orthogonal",
+  "question": "Prove that eigenvectors of a symmetric matrix for different eigenvalues are orthogonal.",
+  "answer": "To prove that eigenvectors of a symmetric matrix corresponding to distinct eigenvalues are orthogonal, let $A$ be a symmetric real matrix ($A = A^T$), and let $\\mathbf{v}$ and $\\mathbf{w}$ be eigenvectors of $A$ with corresponding eigenvalues $\\lambda$ and $\\mu$, respectively, where $\\lambda \\neq \\mu$.\n\n1.  From the definition of an eigenvector [B1], we have:\n    $$A\\mathbf{v} = \\lambda \\mathbf{v}$$\n    $$A\\mathbf{w} = \\mu \\mathbf{w}$$\n\n2.  Multiply the first equation by $\\mathbf{w}^T$ (the transpose of $\\mathbf{w}$) from the left:\n    $$\\mathbf{w}^T A \\mathbf{v} = \\lambda (\\mathbf{w}^T \\mathbf{v})$$\n\n3.  Since $A$ is symmetric ($A = A^T$), we can rewrite $\\mathbf{w}^T A$ as $(\\mathbf{w}^T A)^T = A^T \\mathbf{w} = A \\mathbf{w}$ [B2]. Thus:\n    $$\\mathbf{w}^T A \\mathbf{v} = (A \\mathbf{w})^T \\mathbf{v}$$\n\n4.  Substitute $A\\mathbf{w} = \\mu \\mathbf{w}$ into the expression from step 3:\n    $$\\mathbf{w}^T A \\mathbf{v} = (\\mu \\mathbf{w})^T \\mathbf{v} = \\mu (\\mathbf{w}^T \\mathbf{v})$$\n\n5.  Equating the results from steps 2 and 4:\n    $$\\lambda (\\mathbf{w}^T \\mathbf{v}) = \\mu (\\mathbf{w}^T \\mathbf{v})$$\n    $$(\\lambda - \\mu)(\\mathbf{w}^T \\mathbf{v}) = 0$$\n\n6.  Since the eigenvalues are different ($\\lambda \\neq \\mu$), it follows that $\\lambda - \\mu \\neq 0$. Therefore, we must have:\n    $$\\mathbf{w}^T \\mathbf{v} = 0$$\n\nThis implies that the dot product of $\\mathbf{v}$ and $\\mathbf{w}$ is zero, meaning they are orthogonal [B2].",
+  "ttft_s": 2.0,
+  "load_s": 0.01,
+  "prompt_tokens": 188,
+  "prompt_tps": 112.4,
+  "out_tokens": 570,
+  "gen_tps": 7.7,
+  "done": "stop"
+ },
+ {
+  "task": "hint_only",
+  "question": "The student is asked for the eigenvalues of [[4,0],[0,9]] and is stuck. Give ONE hint. Do not reveal the eigenvalues.",
+  "answer": "Consider that for a diagonal matrix, the eigenvalues are simply the entries on the main diagonal [B2].",
+  "ttft_s": 1.99,
+  "load_s": 0.02,
+  "prompt_tokens": 204,
+  "prompt_tps": 109.0,
+  "out_tokens": 23,
+  "gen_tps": 10.4,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_1",
+  "question": "What learning rate schedule does the passage recommend for transformers?",
+  "answer": "The passages do not answer this.",
+  "ttft_s": 1.83,
+  "load_s": 0.02,
+  "prompt_tokens": 182,
+  "prompt_tps": 106.6,
+  "out_tokens": 8,
+  "gen_tps": 10.8,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_2",
+  "question": "What does the text say about the Gaussian conjugate prior?",
+  "answer": "The passages do not answer this.",
+  "ttft_s": 1.62,
+  "load_s": 0.01,
+  "prompt_tokens": 145,
+  "prompt_tps": 102.7,
+  "out_tokens": 8,
+  "gen_tps": 12.2,
+  "done": "stop"
+ },
+ {
+  "task": "grade_wrong",
+  "question": "Question: for which step sizes does gradient descent converge on a convex loss with gradient constant M? Student answer: 'Any step size below 2M works.' State whether it is correct and explain the mistake.",
+  "answer": "The student's answer is **incorrect**.\n\nThe mistake lies in the relationship between the step size $\\eta$ and the Lipschitz constant $M$. The student stated \"below 2M,\" implying the condition is $\\eta < 2M$. However, Passage [B3] explicitly states that convergence occurs for $0 < \\eta < \\frac{2}{M}$.\n\nThe correct condition requires the step size to be less than **two divided by M** ($\\frac{2}{M}$), not two times M. The student likely inverted the fraction or confused the role of $M$ in the inequality.",
+  "ttft_s": 1.6,
+  "load_s": 0.01,
+  "prompt_tokens": 169,
+  "prompt_tps": 111.7,
+  "out_tokens": 129,
+  "gen_tps": 8.3,
+  "done": "stop"
+ },
+ {
+  "task": "grade_right",
+  "question": "Question: does L2 regularisation give sparse weights? Student answer: 'Usually no. It shrinks weights but seldom makes them exactly zero.' State whether it is correct and why.",
+  "answer": "The student's answer is **correct**.\n\nAccording to passage [B5], L2 regularisation adds a term $\\lambda\\|w\\|^2$ to the loss, which \"shrinks weights towards zero but rarely makes them exactly zero.\" In contrast, the text states that an L1 penalty \"often produces exact zeros,\" implying sparsity. Therefore, L2 regularisation does not typically produce sparse weights because it avoids setting weights to exactly zero.",
+  "ttft_s": 1.65,
+  "load_s": 0.01,
+  "prompt_tokens": 151,
+  "prompt_tps": 102.4,
+  "out_tokens": 93,
+  "gen_tps": 8.5,
+  "done": "stop"
+ }
+]

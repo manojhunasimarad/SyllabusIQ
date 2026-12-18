@@ -2,7 +2,7 @@
 
 Local-first AI professor for textbooks. Goal: conceptual mastery, not page completion.
 
-**Status: proposed design, awaiting owner approval. Do not write application code until `PROJECT_STATUS.md` says M0 is approved.**
+**Status: architecture approved; M0 measured. Do not write application code until the owner approves M1 in `PROJECT_STATUS.md`.**
 
 This folder is its own project. The research-repository rules in `D:\sem3_4\CLAUDE.md` about literature and `ai-systems-lab` do not govern SyllabusIQ. Its warnings about not recursively scanning `D:\sem3_4` still apply.
 
@@ -28,4 +28,4 @@ Green core concept; blue mathematics; yellow interview-relevant; purple advanced
 8 GB RAM, GTX 1650 4 GB, i7-10750H. Run natively on Windows. Do not depend on Docker or WSL2.
 
 ## Commands
-None yet. Add each command here once it exists and has been run.
+Benchmarks are run from `benchmarks/`; see "Reproduce" in `M0_RESULTS.md`. Set `PYTHONUTF8=1` on Windows. Add application commands once they exist and have been run.

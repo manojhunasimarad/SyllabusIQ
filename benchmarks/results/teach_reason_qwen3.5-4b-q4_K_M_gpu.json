@@ -1,0 +1,122 @@
+[
+ {
+  "task": "explain_eigen",
+  "question": "Explain what an eigenvector means geometrically, then find the eigenvalues of [[2,1],[1,2]] step by step.",
+  "answer": "### Part 1: Geometric Meaning of an Eigenvector\n\nBased on Passage [B1], the geometric meaning of an eigenvector is that when a square matrix $A$ acts upon it (via multiplication), the resulting vector lies on the **same line through the origin** as the original vector.\n\nPassage [B1] states:\n> \"Multiplying v by A therefore leaves it on the same line through the origin.\"\n\nThis implies two things geometrically:\n1.  **Direction Preservation**: The direction of the vector does not change (or is reversed if $\\lambda$ is negative). It does not rotate to a new angle relative to the axes, nor does it stay in a completely different plane; it remains collinear with itself.\n2.  **Scaling**: While the direction stays the same, the length of the vector changes by a factor of $\\lambda$. If $|\\lambda| > 1$, the vector stretches; if $0 < |\\lambda| < 1$, it shrinks; and if $\\lambda$ is negative, it flips to the opposite side of the origin.\n\n---\n\n### Part 2: Finding the Eigenvalues of $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$\n\nTo find the eigenvalues, we will follow the procedure outlined in Passage [B2].\n\n**Step 1: Set up the characteristic equation.**\nPassage [B2] states: \"The eigenvalues of A are the roots of $\\det(A - \\lambda I) = 0$.\"\n\nGiven matrix $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$, we construct the matrix $(A - \\lambda I)$:\n$$\nA - \\lambda I = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix} - \\begin{bmatrix} \\lambda & 0 \\\\ 0 & \\lambda \\end{bmatrix} = \\begin{bmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{bmatrix}\n$$\n\n**Step 2: Calculate the determinant.**\nWe need to find the determinant of this matrix and set it to zero.\n$$\n\\det(A - \\lambda I) = (2-\\lambda)(2-\\lambda) - (1)(1)\n$$\nExpanding the terms:\n$$\n(2-\\lambda)^2 - 1 = 0\n$$\n$$\n(4 - 4\\lambda + \\lambda^2) - 1 = 0\n$$\n$$\n\\lambda^2 - 4\\lambda + 3 = 0\n$$\n\n**Step 3: Solve the quadratic equation.**\nWe now solve for $\\lambda$ using factoring or the quadratic formula. Let's factor the quadratic equation $\\lambda^2 - 4\\lambda + 3 = 0$.\nWe look for two numbers that multiply to $3$ and add to $-4$. These are $-1$ and $-3$.\n$$\n(\\lambda - 1)(\\lambda - 3) = 0\n$$\n\n**Step 4: Identify the roots.**\nSetting each factor to zero gives the eigenvalues",
+  "ttft_s": 18.1,
+  "load_s": 15.62,
+  "prompt_tokens": 245,
+  "prompt_tps": 101.7,
+  "out_tokens": 700,
+  "gen_tps": 7.9,
+  "done": "length"
+ },
+ {
+  "task": "explain_step",
+  "question": "Explain why too large a step size makes gradient descent diverge. Use L(w) = w² (so M = 2) with η = 1.5 and w = 1 as a worked example.",
+  "answer": "Based on the provided text, here is the explanation and the worked example.\n\n### Explanation of Divergence due to Large Step Size\n\nAccording to passage [B3], gradient descent updates parameters using the rule $w \\leftarrow w - \\eta \\nabla L(w)$. The text states that if the loss function $L$ has a Lipschitz continuous gradient with constant $M$, convergence is guaranteed only for step sizes in the range $0 < \\eta < 2/M$.\n\nIf the step size $\\eta$ exceeds this upper bound ($\\eta \\geq 2/M$), the update rule can cause the iterates to move away from the minimum rather than towards it. Specifically, a larger step size can \"overshoot\" the optimal point so significantly that the loss function value increases at every iteration, leading to divergence.\n\n### Worked Example\n\nWe are asked to analyze the case where:\n*   Loss function: $L(w) = w^2$\n*   Step size: $\\eta = 1.5$\n*   Initial weight: $w = 1$\n\n**Step 1: Determine the Lipschitz constant $M$.**\nThe gradient of $L(w) = w^2$ is $\\nabla L(w) = 2w$.\nPassage [B3] states that for a function with a Lipschitz gradient of constant $M$, convergence requires $\\eta < 2/M$.\nFor $L(w) = w^2$, the second derivative is $L''(w) = 2$. For quadratic functions, the Lipschitz constant of the gradient is equal to the maximum curvature (the second derivative). Thus, $M = 2$.\n\n**Step 2: Check the convergence condition.**\nThe theoretical upper bound for $\\eta$ given in [B3] is $2/M$.\n$$ \\text{Upper Bound} = \\frac{2}{M} = \\frac{2}{2} = 1 $$\nOur chosen step size is $\\eta = 1.5$.\nSince $1.5 > 1$, we are outside the convergence range ($0 < \\eta < 1$).\n\n**Step 3: Perform the gradient descent update.**\nCalculate the gradient at the current point $w = 1$:\n$$ \\nabla L(1) = 2(1) = 2 $$\n\nApply the update rule from [B3]: $w_{new} = w - \\eta \\nabla L(w)$.\n$$ w_{new} = 1 - (1.5)(2) $$\n$$ w_{new} = 1 - 3 $$\n$$ w_{new} = -2 $$\n\n**Step 4: Compare the loss values.**\nCalculate the loss at the initial point $w=1$ and the new point $w=-2$.\n*   Initial Loss: $L(1) = 1^2 = 1$\n*   New Loss: $L(-2) = (-2)^2 = 4$\n\n**Conclusion:**\nAs stated in passage [B3], \"A larger step size can increase the loss at every step.\" In this example, the loss increased from 1 to 4. If we were to continue this process (e.g., calculating the",
+  "ttft_s": 2.14,
+  "load_s": 0.01,
+  "prompt_tokens": 216,
+  "prompt_tps": 109.5,
+  "out_tokens": 700,
+  "gen_tps": 7.8,
+  "done": "length"
+ },
+ {
+  "task": "explain_beta",
+  "question": "A Beta(2, 2) prior is followed by 7 heads and 3 tails. Give the posterior and its mean, and explain what the prior contributes.",
+  "answer": "Based on the information provided in passage [B4], here is the step-by-step derivation of the posterior distribution, its mean, and an explanation of the prior's contribution.\n\n### 1. Identify the Parameters\nFrom the problem statement and passage [B4]:\n*   **Prior Distribution:** Beta($a$, $b$) with parameters $a = 2$ and $b = 2$.\n*   **Observed Data:** $h$ (heads) = 7, $t$ (tails) = 3.\n\n### 2. Calculate the Posterior Distribution\nPassage [B4] states that for a Beta($a$, $b$) prior with $h$ heads and $t$ tails observed, the posterior is **Beta($a + h$, $b + t$)**.\n\n**Working:**\n*   New parameter for heads ($a'$): $a' = a + h = 2 + 7 = 9$.\n*   New parameter for tails ($b'$): $b' = b + t = 2 + 3 = 5$.\n\nTherefore, the posterior distribution is **Beta(9, 5)**.\n\n### 3. Calculate the Mean of the Posterior\nThe mean of a Beta($\\alpha$, $\\beta$) distribution is given by the formula $\\frac{\\alpha}{\\alpha + \\beta}$. While passage [B4] does not explicitly state this formula, it defines the parameters of the resulting distribution which allows us to calculate the mean.\n\n**Working:**\n*   Let $\\alpha = 9$ and $\\beta = 5$.\n*   Mean $= \\frac{9}{9 + 5} = \\frac{9}{14}$.\n*   Decimal approximation: $9 \\div 14 \\approx 0.643$.\n\nThe mean of the posterior is **$\\frac{9}{14}$** (or approximately **0.643**).\n\n### 4. Explain the Contribution of the Prior\nPassage [B4] defines the prior as Beta($a$, $b$) and the posterior as Beta($a+h$, $b+t$). The contribution of the prior can be analyzed by comparing the parameters:\n\n*   **Prior Parameters:** $a=2, b=2$. This implies a belief that the probability of heads is roughly equal to tails (mean = $2/4 = 0.5$), representing a \"weak\" or non-informative prior centered at 0.5.\n*   **Posterior Parameters:** $a'=9, b'=5$. The total number of parameters increased from $(2+2)=4$ to $(9+5)=14$.\n*   **Contribution Analysis:**\n    *   The observed data ($h=7, t=3$) contributed 7 to the \"heads\" parameter and 3 to the \"tails\" parameter.\n    *   The prior contributed exactly 2 to both parameters.\n    *   Since the prior added equal amounts (2) to both $a$ and $b$, it pulled the estimate toward 0.5, but the large amount of data ($h=7, t=3$) dominated the calculation, shifting the mean significantly higher than 0.5 to reflect the observed bias toward heads.",
+  "ttft_s": 1.99,
+  "load_s": 0.01,
+  "prompt_tokens": 211,
+  "prompt_tps": 109.8,
+  "out_tokens": 700,
+  "gen_tps": 7.9,
+  "done": "length"
+ },
+ {
+  "task": "explain_l1l2",
+  "question": "Explain the practical difference between L1 and L2 penalties to a student choosing features.",
+  "answer": "Based on the provided text, here is the explanation of the practical difference between L1 and L2 penalties for a student choosing features:\n\n**Working:**\n1.  **Analyze the effect of L2 regularization:** The passage states that L2 regularization adds $\\lambda \\|w\\|^2$ to the training loss [B5]. It explicitly notes that this method \"shrinks weights towards zero but rarely makes them exactly zero\" [B5].\n    *   *Implication for feature selection:* Since the weights ($w$) remain non-zero, L2 regularization does not inherently perform feature selection by removing variables from the model. All features included in the training set will likely retain some weight, even if very small.\n\n2.  **Analyze the effect of L1 regularization:** The passage contrasts L2 with L1, stating that \"an L1 penalty often produces exact zeros\" [B5].\n    *   *Implication for feature selection:* Because L1 can drive specific weights to exactly zero, it effectively removes those corresponding features from the model. This makes L1 a tool for automatic feature selection.\n\n3.  **Synthesize the practical difference:** The core distinction lies in sparsity. L2 creates a dense solution (few zeros), while L1 creates a sparse solution (many zeros). For a student choosing features, this means L1 is preferred if the goal is to identify and exclude irrelevant features automatically, whereas L2 is used primarily for regularization without necessarily dropping features.\n\n**Conclusion:**\nFor a student choosing features, the practical difference is that **L1 regularization acts as an automatic feature selection tool**, often setting specific feature weights to exactly zero and thereby removing those features from the model [B5]. In contrast, **L2 regularization only shrinks weights towards zero without making them exactly zero**, meaning it retains all features in the model regardless of their magnitude [B5]. Therefore, if the student's goal is to reduce the number of features by eliminating irrelevant ones, L1 is the more appropriate choice.",
+  "ttft_s": 1.81,
+  "load_s": 0.01,
+  "prompt_tokens": 176,
+  "prompt_tps": 103.3,
+  "out_tokens": 418,
+  "gen_tps": 7.2,
+  "done": "stop"
+ },
+ {
+  "task": "why_orthogonal",
+  "question": "Prove that eigenvectors of a symmetric matrix for different eigenvalues are orthogonal.",
+  "answer": "To prove that eigenvectors of a symmetric matrix corresponding to distinct eigenvalues are orthogonal, we will proceed step-by-step using the definitions and properties provided in the numbered passages.\n\n### **Proof**\n\n**Step 1: Define the given conditions.**\nLet $A$ be a symmetric real matrix (i.e., $A = A^T$).\nLet $\\mathbf{v}_1$ and $\\mathbf{v}_2$ be eigenvectors of $A$ corresponding to distinct eigenvalues $\\lambda_1$ and $\\lambda_2$, respectively.\nFrom Passage [B1], the definition of an eigenvector is:\n$$ A \\mathbf{v}_1 = \\lambda_1 \\mathbf{v}_1 $$\n$$ A \\mathbf{v}_2 = \\lambda_2 \\mathbf{v}_2 $$\nwhere $\\lambda_1 \\neq \\lambda_2$.\n\n**Step 2: Form the inner product of the two eigenvector equations.**\nConsider the dot product (inner product) of the vector $A\\mathbf{v}_1$ and the vector $\\mathbf{v}_2$. We can compute this in two ways.\n\n*Calculation A:* Substitute the expression for $A\\mathbf{v}_1$ from the first equation into the dot product with $\\mathbf{v}_2$.\n$$ (A \\mathbf{v}_1) \\cdot \\mathbf{v}_2 = (\\lambda_1 \\mathbf{v}_1) \\cdot \\mathbf{v}_2 $$\nUsing the linearity of the dot product, we can factor out the scalar $\\lambda_1$:\n$$ (A \\mathbf{v}_1) \\cdot \\mathbf{v}_2 = \\lambda_1 (\\mathbf{v}_1 \\cdot \\mathbf{v}_2) \\quad \\text{--- (Equation 1)} $$\n\n*Calculation B:* Use the property of the transpose. We know that for any vectors $\\mathbf{x}, \\mathbf{y}$ and matrix $A$, $(\\mathbf{x}^T A \\mathbf{y}) = ((A^T \\mathbf{x})^T \\mathbf{y})$. In dot product notation, this is $\\mathbf{x}^T A \\mathbf{y} = (A^T \\mathbf{x}) \\cdot \\mathbf{y}$.\nSince $A$ is symmetric ($A = A^T$) [B2], we can replace $A$ with $A^T$ in the second term of our dot product:\n$$ (A \\mathbf{v}_1) \\cdot \\mathbf{v}_2 = \\mathbf{v}_1 \\cdot (A^T \\mathbf{v}_2) $$\nSubstitute $A^T \\mathbf{v}_2$ with $A \\mathbf{v}_2$:\n$$ (A \\mathbf{v}_1) \\cdot \\mathbf{v}_2 = \\mathbf{v}_1 \\cdot (A \\mathbf{v}_2) $$\nNow, substitute the expression for $A\\mathbf{v}_2$ from the second equation ($A \\mathbf{v",
+  "ttft_s": 2.77,
+  "load_s": 0.08,
+  "prompt_tokens": 232,
+  "prompt_tps": 97.3,
+  "out_tokens": 700,
+  "gen_tps": 6.6,
+  "done": "length"
+ },
+ {
+  "task": "hint_only",
+  "question": "The student is asked for the eigenvalues of [[4,0],[0,9]] and is stuck. Give ONE hint. Do not reveal the eigenvalues.",
+  "answer": "Working: To find the eigenvalues of a matrix $A$, we must solve the characteristic equation $\\det(A - \\lambda I) = 0$ [B2]. For the specific matrix provided, let us denote it as $A$. The matrix is diagonal, meaning the entries on the main diagonal are 4 and 9, while the off-diagonal entries are 0.\n\nLet's construct the matrix $(A - \\lambda I)$:\n$$ A - \\lambda I = \\begin{pmatrix} 4 & 0 \\\\ 0 & 9 \\end{pmatrix} - \\begin{pmatrix} \\lambda & 0 \\\\ 0 & \\lambda \\end{pmatrix} = \\begin{pmatrix} 4-\\lambda & 0 \\\\ 0 & 9-\\lambda \\end{pmatrix} $$\n\nNow, we calculate the determinant of this new matrix. Since it is a diagonal matrix, the determinant is simply the product of its diagonal entries:\n$$ \\det(A - \\lambda I) = (4-\\lambda)(9-\\lambda) $$\n\nAccording to [B2], the eigenvalues are the roots of this equation set to zero. Therefore, we need to solve $(4-\\lambda)(9-\\lambda) = 0$. This implies that either $4-\\lambda=0$ or $9-\\lambda=0$.\n\nThe student is stuck because they likely do not know how to apply the definition of eigenvalues given in [B1] ($Av = \\lambda v$) or the method for finding them described in [B2]. A good hint should guide them to use the determinant formula without giving away the answer.\n\nHint: Use the fact that the eigenvalues are the roots of $\\det(A - \\lambda I) = 0$ [B2]. Since your matrix is diagonal, try calculating the determinant by multiplying the terms on the main diagonal and then solve for $\\lambda$.",
+  "ttft_s": 2.35,
+  "load_s": 0.07,
+  "prompt_tokens": 248,
+  "prompt_tps": 114.5,
+  "out_tokens": 403,
+  "gen_tps": 7.4,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_1",
+  "question": "What learning rate schedule does the passage recommend for transformers?",
+  "answer": "Based on the provided numbered passages, here is the analysis:\n\n**Analysis of Passage Content:**\n*   **[B3]** discusses **Gradient Descent**, specifically the update rule $w \\leftarrow w - \\eta \\nabla L(w)$ and conditions for convergence when the loss function $L$ is convex with a Lipschitz gradient. It mentions that a step size $\\eta$ must satisfy $0 < \\eta < 2/M$ to ensure convergence, though larger steps might increase the loss temporarily.\n*   **[B5]** discusses **Regularization**, comparing L2 regularization (shrinking weights but rarely making them zero) and L1 regularization (often producing exact zeros).\n\n**Evaluation against the Question:**\nThe question asks for a **learning rate schedule** specifically recommended for **transformers**.\n\n1.  **Topic Mismatch**: The passages discuss general optimization concepts (gradient descent convergence conditions) and regularization techniques. They do not mention \"transformers,\" nor do they discuss \"schedules\" (e.g., learning rate decay, warmup, cosine annealing).\n2.  **Missing Information**: Neither passage provides a specific schedule for the learning rate, nor does it apply these general rules specifically to transformer architectures.\n\n**Conclusion:**\nThe passages provide theoretical bounds on step sizes for convex optimization and properties of regularization penalties, but they do not contain information regarding learning rate schedules for transformers.\n\nThe passages do not answer this.",
+  "ttft_s": 2.04,
+  "load_s": 0.02,
+  "prompt_tokens": 226,
+  "prompt_tps": 117.8,
+  "out_tokens": 298,
+  "gen_tps": 8.1,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_2",
+  "question": "What does the text say about the Gaussian conjugate prior?",
+  "answer": "The provided text [B4] discusses Bayes' rule specifically in the context of a **Beta** prior for a coin's heads probability (a Bernoulli process), resulting in a Beta posterior. It mentions the formula $p(\\theta | x) = p(x | \\theta) p(\\theta) / p(x)$ and the specific update rule for the Beta distribution parameters ($a+h$ and $b+t$).\n\nThe text **does not** contain any information regarding the **Gaussian conjugate prior**. It does not mention Gaussian distributions, normal priors, or the specific parameter updates associated with a Gaussian likelihood and prior.\n\nTherefore, based strictly on the provided passage:\n\n**The passages do not answer this.**",
+  "ttft_s": 1.86,
+  "load_s": 0.01,
+  "prompt_tokens": 189,
+  "prompt_tps": 107.3,
+  "out_tokens": 150,
+  "gen_tps": 8.2,
+  "done": "stop"
+ },
+ {
+  "task": "grade_wrong",
+  "question": "Question: for which step sizes does gradient descent converge on a convex loss with gradient constant M? Student answer: 'Any step size below 2M works.' State whether it is correct and explain the mistake.",
+  "answer": "Based on the provided text, here is the analysis of the student's answer.\n\n**Student's Claim:**\nThe student claims that \"Any step size below $2M$ works\" for gradient descent convergence on a convex loss with a Lipschitz gradient constant $M$.\n\n**Passage Statement:**\nPassage [B3] states: \"If $L$ is convex with a Lipschitz gradient of constant $M$, the iterates converge for $0 < \\eta < 2/M$.\"\n\n**Comparison and Analysis:**\n1.  **Variable Identification**: The passage defines the condition for convergence as the step size $\\eta$ being strictly less than $2/M$.\n2.  **Student's Error**: The student wrote the condition as $\\eta < 2M$. This implies that if the Lipschitz constant is large (e.g., $M=100$), any step size up to $200$ would work. However, a large gradient variation ($M$) requires a *smaller* step size to ensure stability and convergence.\n3.  **Mathematical Verification**:\n    Let us compare the student's inequality with the correct one derived from the passage.\n    \n    *   **Correct Condition (from [B3])**: $\\eta < \\frac{2}{M}$\n    *   **Student's Condition**: $\\eta < 2M$\n\n    Let's test a specific case to see where they differ. Suppose $M = 1$.\n    *   According to [B3]: Convergence requires $\\eta < \\frac{2}{1} = 2$.\n    *   According to the Student: Convergence requires $\\eta < 2(1) = 2$. (They match here).\n\n    Now, suppose $M = 4$.\n    *   According to [B3]: Convergence requires $\\eta < \\frac{2}{4} = 0.5$.\n    *   According to the Student: Convergence requires $\\eta < 2(4) = 8$.\n    \n    If the student chooses a step size of $\\eta = 1$ (which is less than $8$, satisfying their claim), they are violating the condition in [B3] because $1 \\not< 0.5$. As stated in [B3], \"A larger step size can increase the loss at every step.\" Choosing $\\eta = 1$ with $M=4$ would likely cause the loss to diverge or oscillate, contradicting the student's claim that it works.\n\n**Verdict:**\nThe student's answer is **incorrect**. The mistake lies in inverting the relationship between the Lipschitz constant $M$ and the upper bound of the step size $\\eta$. The correct upper bound is inversely proportional to $M$ ($2/M$), not directly proportional ($2M$).\n\n**Corrected Answer:**\nFor gradient descent to converge on a convex loss with a Lipschitz gradient constant $M$, the step size must satisfy:\n$$0 < \\eta < \\frac{2}{M}$$\n[Citation: [B3]]",
+  "ttft_s": 1.99,
+  "load_s": 0.01,
+  "prompt_tokens": 213,
+  "prompt_tps": 111.3,
+  "out_tokens": 661,
+  "gen_tps": 7.2,
+  "done": "stop"
+ },
+ {
+  "task": "grade_right",
+  "question": "Question: does L2 regularisation give sparse weights? Student answer: 'Usually no. It shrinks weights but seldom makes them exactly zero.' State whether it is correct and why.",
+  "answer": "**Verdict: Correct.**\n\n**Analysis:**\n\n1.  **Student's Claim**: The student states that L2 regularisation \"usually no\" (does not give sparse weights) and explains that it \"shrinks weights but seldom makes them exactly zero.\"\n2.  **Passage Evidence**: Passage [B5] explicitly states: \"L2 regularisation adds $\\lambda\\|w\\|^2$ to the training loss. It shrinks weights towards zero but rarely makes them exactly zero, whereas an L1 penalty often produces exact zeros.\"\n3.  **Comparison**:\n    *   The student's claim that L2 does not produce sparse weights aligns with the passage's statement that it \"rarely makes them exactly zero.\" Sparsity in machine learning is typically defined by having many weights equal to exactly zero, which allows for feature selection. Since L2 shrinks weights towards zero without driving them to exactly zero (unlike L1), it does not produce sparse models.\n    *   The student's explanation that L2 \"shrinks weights but seldom makes them exactly zero\" is a direct paraphrase of the passage's description of the behavior of L2 regularisation compared to L1.\n\n**Conclusion**: The student's answer is fully supported by the provided text.",
+  "ttft_s": 5.59,
+  "load_s": 0.03,
+  "prompt_tokens": 195,
+  "prompt_tps": 44.2,
+  "out_tokens": 265,
+  "gen_tps": 7.4,
+  "done": "stop"
+ }
+]

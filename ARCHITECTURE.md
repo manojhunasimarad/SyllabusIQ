@@ -1,4 +1,4 @@
-# Architecture (proposed)
+# Architecture (approved 2026-12-18)
 
 One React interface, one FastAPI process, one SQLite file. Ollama is the only other service.
 
@@ -29,5 +29,6 @@ flowchart LR
 - Coordinates use unrotated PDF points with the origin at top left, as PyMuPDF reports them. The frontend converts for display.
 - Highlights store file SHA-256, rectangles, quote, prefix and suffix. The original PDF is never changed.
 - Citations are block IDs checked against the retrieved set before display.
+- Vector search sits behind a small interface (add, delete, search) so the backend can change.
 - Only `gateway` may make external requests.
 - Imports run as jobs recorded in SQLite.

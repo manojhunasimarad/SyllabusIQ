@@ -1,0 +1,79 @@
+[
+ {
+  "truth": "\\left\\| \\prod_{j=1}^{m} Q_j x \\right\\|_2 = \\sqrt{x^{\\top} x}",
+  "got": " $$\\left\\| \\prod _ { j = 1 } ^ { m } Q _ { j } x \\right\\| _ { 2 } = \\sqrt { x ^ { \\top } x }$$",
+  "ttft_s": 1.3,
+  "load_s": 0.01,
+  "prompt_tokens": 131,
+  "prompt_tps": 107.2,
+  "out_tokens": 47,
+  "gen_tps": 72.4,
+  "done": "stop"
+ },
+ {
+  "truth": "A = \\begin{pmatrix} 2 & 1 & 0 \\\\ 1 & 2 & 1 \\\\ 0 & 1 & 2 \\end{pmatrix}",
+  "got": " $$A = \\left( { \\begin{array} { l l l } { 2 } & { 1 } & { 0 } \\\\ { 1 } & { 2 } & { 1 } \\\\ { 0 } & { 1 } & { 2 } \\end{array} } \\right)$$",
+  "ttft_s": 0.62,
+  "load_s": 0.01,
+  "prompt_tokens": 126,
+  "prompt_tps": 212.0,
+  "out_tokens": 72,
+  "gen_tps": 72.8,
+  "done": "stop"
+ },
+ {
+  "truth": "\\hat{\\theta} = \\frac{1}{n}\\sum_{i=1}^{n} x_i + \\frac{\\sigma^2}{n+1}",
+  "got": " $$\\hat { \\theta } = \\frac { 1 } { n } \\sum _ { i = 1 } ^ { n } x _ { i } + \\frac { \\sigma ^ { 2 } } { n + 1 }$$",
+  "ttft_s": 0.58,
+  "load_s": 0.01,
+  "prompt_tokens": 110,
+  "prompt_tps": 201.5,
+  "out_tokens": 55,
+  "gen_tps": 71.4,
+  "done": "stop"
+ },
+ {
+  "truth": "f(x) = \\begin{cases} x^2 & x \\ge 0 \\\\ -x & x < 0 \\end{cases}",
+  "got": " $$f ( x ) = \\ { \\left\\{ \\begin{array} { l l } { x ^ { 2 } } & { x \\geq 0 } \\\\ { - x } & { x < 0 } \\end{array} \\right. }$$",
+  "ttft_s": 0.57,
+  "load_s": 0.01,
+  "prompt_tokens": 110,
+  "prompt_tps": 202.9,
+  "out_tokens": 61,
+  "gen_tps": 72.2,
+  "done": "stop"
+ },
+ {
+  "truth": "\\begin{aligned} y_{k+1} &= A y_k + B u_k \\\\ z_k &= C y_k + v_k \\end{aligned}",
+  "got": " $$\\begin{array} { r l } { y _ { k + 1 } = A y _ { k } + B u _ { k } } \\\\ { z _ { k } = C y _ { k } + v _ { k } } \\end{array} \\quad ( 7 )$$",
+  "ttft_s": 0.57,
+  "load_s": 0.01,
+  "prompt_tokens": 110,
+  "prompt_tps": 202.2,
+  "out_tokens": 68,
+  "gen_tps": 72.0,
+  "done": "stop"
+ },
+ {
+  "truth": "\\int_{0}^{\\infty} e^{-\\alpha t}\\, dt = \\frac{1}{\\alpha}",
+  "got": " $$\\int _ { 0 } ^ { \\infty } e ^ { - \\alpha t } \\, d t = { \\frac { 1 } { \\alpha } }$$",
+  "ttft_s": 0.49,
+  "load_s": 0.01,
+  "prompt_tokens": 106,
+  "prompt_tps": 226.7,
+  "out_tokens": 41,
+  "gen_tps": 72.1,
+  "done": "stop"
+ },
+ {
+  "truth": "p(\\theta \\mid x) = \\frac{p(x \\mid \\theta)\\, p(\\theta)}{\\int p(x \\mid t)\\, p(t)\\, dt}",
+  "got": " $$p ( \\theta \\mid x ) = { \\frac { p ( x \\mid \\theta ) \\, p ( \\theta ) } { \\int p ( x \\mid t ) \\, p ( t ) \\, d t } } \\qquad ( 1 1 )$$",
+  "ttft_s": 0.6,
+  "load_s": 0.01,
+  "prompt_tokens": 114,
+  "prompt_tps": 205.7,
+  "out_tokens": 63,
+  "gen_tps": 72.0,
+  "done": "stop"
+ }
+]

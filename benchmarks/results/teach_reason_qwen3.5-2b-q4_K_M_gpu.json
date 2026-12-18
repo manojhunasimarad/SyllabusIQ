@@ -1,0 +1,122 @@
+[
+ {
+  "task": "explain_eigen",
+  "question": "Explain what an eigenvector means geometrically, then find the eigenvalues of [[2,1],[1,2]] step by step.",
+  "answer": "### Geometric Meaning of an Eigenvector\n\nAn eigenvector represents a direction in space that remains unchanged (up to a scaling factor) when a linear transformation is applied to it. As stated in **[B1]**, if $v$ is an eigenvector and $\\lambda$ is the corresponding eigenvalue, then multiplying $v$ by the matrix $A$ results in a vector on the same line through the origin: $Av = \\lambda v$.\n\nGeometrically, this means that applying the transformation stretches or shrinks the vector along its direction but does not rotate it. If $\\lambda > 0$, the vector is stretched; if $\\lambda < 0$, it is reversed (rotated by 180 degrees); and if $|\\lambda| < 1$, it is compressed.\n\n---\n\n### Step-by-Step Calculation of Eigenvalues for $A = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$\n\nTo find the eigenvalues, we must solve the characteristic equation derived from **[B2]**:\n$$ \\det(A - \\lambda I) = 0 $$\n\n**Step 1: Set up the matrix $A - \\lambda I$**\nSubtract $\\lambda$ from the diagonal entries and subtract 0 from the off-diagonal entries.\n$$ A - \\lambda I = \\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix} - \\begin{bmatrix} \\lambda & 0 \\\\ 0 & \\lambda \\end{bmatrix} = \\begin{bmatrix} 2-\\lambda & 1 \\\\ 1 & 2-\\lambda \\end{bmatrix} $$\n\n**Step 2: Calculate the determinant**\nUsing the formula for a $2 \\times 2$ matrix $\\det\\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} = ad - bc$:\n$$ \\det(A - \\lambda I) = (2-\\lambda)(2-\\lambda) - (1)(1) $$\n$$ = (2-\\lambda)^2 - 1 $$\n\n**Step 3: Solve the characteristic equation**\nSet the determinant to zero as required by **[B2]**:\n$$ (2-\\lambda)^2 - 1 = 0 $$\nAdd 1 to both sides:\n$$ (2-\\lambda)^2 = 1 $$\nTake the square root of both sides:\n$$ 2-\\lambda = \\pm 1 $$\n\nThis yields two cases:\n*   **Case 1:** $2 - \\lambda = 1 \\implies \\lambda_1 = 1$\n*   **Case 2:** $2 - \\lambda = -1 \\implies \\lambda_2 = 3$\n\n**Verification (Optional but recommended):**\nWe can check these roots using the trace and determinant properties. The sum of eigenvalues should equal the trace of the matrix ($2+2=4$), and the product should equal the determinant ($2\\times2 - 1\\times1 = 3$).\n$1 + 3 = 4$ (Matches Trace)\n$1 \\times 3 = 3$ (Matches Determinant)\n\n### Final Answer\nThe eigenvalues of the matrix $",
+  "ttft_s": 11.87,
+  "load_s": 10.79,
+  "prompt_tokens": 245,
+  "prompt_tps": 235.4,
+  "out_tokens": 700,
+  "gen_tps": 67.0,
+  "done": "length"
+ },
+ {
+  "task": "explain_step",
+  "question": "Explain why too large a step size makes gradient descent diverge. Use L(w) = w² (so M = 2) with η = 1.5 and w = 1 as a worked example.",
+  "answer": "Working: The problem asks for an explanation of divergence in gradient descent when the step size $\\eta$ is too large, using the specific function $L(w) = w^2$, where the Lipschitz constant $M=2$ and $\\eta=1.5$.\n\nFirst, let's verify the parameters given in the prompt against the theoretical condition [B3].\nThe condition for convergence is that the step size must satisfy $0 < \\eta < 2/M$.\nIn this specific example:\n- The function is $L(w) = w^2$.\n- The gradient of $L$ is $\\nabla L(w) = 2w$.\n- The Lipschitz constant $M$ for the gradient (since $\\|\\nabla L\\| \\leq M \\|w - w'\\|$ holds with $M=2$) is given as $M=2$.\n- The proposed step size is $\\eta = 1.5$.\n\nNow, let's apply the condition [B3]:\nThe maximum allowable step size for convergence is $2/M = 2/2 = 1$.\nSince the actual step size $\\eta = 1.5$ is greater than the limit $1$, the condition $0 < \\eta < 2/M$ is violated.\n\nWorking: We can demonstrate this by simulating one iteration of gradient descent starting from an initial point, say $w_0 = 1$.\nThe update rule is $w_{k+1} = w_k - \\eta \\nabla L(w_k)$.\nSubstituting the values:\n$w_{new} = 1 - 1.5 \\times (2 \\times 1)$\n$w_{new} = 1 - 3 = -2$.\n\nThe loss at this new point is $L(-2) = (-2)^2 = 4$.\nPreviously, the loss was $L(1) = 1^2 = 1$. The loss increased significantly.\n\nWorking: Let's look at the next iteration to see if it diverges further.\nStarting from $w_1 = -2$:\n$\\nabla L(-2) = 2 \\times (-2) = -4$.\n$w_{new} = -2 - 1.5 \\times (-4)$\n$w_{new} = -2 + 6 = 4$.\n\nThe loss at this point is $L(4) = 4^2 = 16$.\nThe loss increased from 1 to 4 to 16.\n\nWorking: We can see the pattern clearly. The gradient $\\nabla L(w)$ grows linearly with $w$ (specifically, it is $2w$). When we subtract a fixed step size $\\eta$ times this growing gradient, the magnitude of the update increases without bound as $|w|$ increases.\nMathematically, if we start at $w_0 > 0$, the sequence will eventually cross zero and become negative. Once it crosses zero, the gradient becomes negative (pointing towards positive infinity), and subtracting a positive step size from a negative number makes it more negative. Since the function $L(w) = w^2$ is unbounded as $w \\to \\pm\\infty$, the iterates",
+  "ttft_s": 0.59,
+  "load_s": 0.01,
+  "prompt_tokens": 216,
+  "prompt_tps": 382.6,
+  "out_tokens": 700,
+  "gen_tps": 71.3,
+  "done": "length"
+ },
+ {
+  "task": "explain_beta",
+  "question": "A Beta(2, 2) prior is followed by 7 heads and 3 tails. Give the posterior and its mean, and explain what the prior contributes.",
+  "answer": "To solve this problem, we must first identify the relevant facts from the provided text regarding Bayesian inference for coin tosses.\n\n**Student's Claim:** The student asks to calculate a posterior distribution given a specific Beta prior and observed data (7 heads, 3 tails) and to explain the contribution of the prior.\n\n**Passage Analysis:**\nThe passage explicitly states: \"With a Beta(a, b) prior on a coin's heads probability and h heads and t tails observed, the posterior is Beta(a + h, b + t).\" [B4]\n\nIt also provides the specific parameters for this problem:\n- Prior: Beta(2, 2), so $a = 2$ and $b = 2$.\n- Data: 7 heads ($h=7$) and 3 tails ($t=3$).\n\n**Step-by-Step Solution:**\n\n1.  **Identify the parameters from the text:**\n    According to [B4], if we have a Beta prior $(a, b)$ and observe $h$ heads and $t$ tails, the posterior is Beta$(a + h, b + t)$.\n\n2.  **Calculate the posterior distribution:**\n    Substitute the given values into the formula:\n    - New parameter for heads: $a_{new} = a + h = 2 + 7 = 9$.\n    - New parameter for tails: $b_{new} = b + t = 2 + 3 = 5$.\n    \n    Therefore, the posterior distribution is **Beta(9, 5)**.\n\n3.  **Calculate the mean of the posterior:**\n    The mean (expected value) of a Beta$(\\alpha, \\beta)$ distribution is given by $\\frac{\\alpha}{\\alpha + \\beta}$.\n    Using our calculated parameters:\n    $$ \\text{Mean} = \\frac{9}{9 + 5} = \\frac{9}{14} $$\n\n4.  **Explain the contribution of the prior:**\n    The prior represents our initial belief about the probability of heads before seeing any data. In Bayesian inference, the posterior distribution is a weighted average of the likelihood (the data) and the prior.\n    - The prior contributes the parameters $a$ and $b$.\n    - Specifically, adding 7 to the first parameter ($2 \\to 9$) reflects the strong evidence from 7 heads, shifting the mean towards higher probabilities.\n    - Adding 3 to the second parameter ($2 \\to 5$) reflects the evidence of 3 tails, shifting the distribution slightly lower (since $a > b$, the prior was already biased toward heads).\n    - The prior acts as a \"regularizer\" or starting point that prevents the posterior mean from being dominated entirely by the data if the sample size were small; it ensures the result is a smooth curve rather than a spike.\n\n**Final Answer:**\n\nThe student's claim is to find the posterior and its mean given a Beta(2, 2) prior with 7 heads and 3 tails.\n\nUsing **[B4]**, which states that for a Beta$(a, b)$ prior with $h$ heads and $t$ tails, the posterior is Beta$(a + h, b + t)$:\n- The posterior distribution is **Beta(",
+  "ttft_s": 0.59,
+  "load_s": 0.01,
+  "prompt_tokens": 211,
+  "prompt_tps": 377.0,
+  "out_tokens": 700,
+  "gen_tps": 69.7,
+  "done": "length"
+ },
+ {
+  "task": "explain_l1l2",
+  "question": "Explain the practical difference between L1 and L2 penalties to a student choosing features.",
+  "answer": "Working: The question asks for a comparison of L1 and L2 penalties specifically in the context of feature selection (choosing features).\n\nWorking: According to passage [B5], L2 regularisation adds $\\lambda\\|w\\|^2$ to the loss, which shrinks weights towards zero but rarely makes them exactly zero. In contrast, an L1 penalty often produces exact zeros.\n\nWorking: Since the question is about feature selection (choosing features), we must look at how these penalties affect the magnitude of the coefficients for each feature.\n- **L2 Penalty**: Because it shrinks weights towards zero but rarely results in them being exactly zero [B5], a model using L2 regularisation will typically retain all features, even if their coefficients are small. The model learns to balance the trade-off between fitting the data and keeping the overall magnitude of the weight vector low.\n- **L1 Penalty**: Because it often produces exact zeros [B5], a model using L1 regularisation (such as Lasso) is more likely to perform feature selection. It will set the coefficients for some features to exactly zero, effectively removing those features from the model's prediction.\n\nVerdict: The student's answer correctly identifies that L2 penalties shrink weights towards zero but rarely make them exactly zero, while L1 penalties often produce exact zeros. This aligns with the facts provided in [B5]. Therefore, the student has accurately explained the practical difference between the two penalties in the context of feature selection.\n\n**Verdict: Correct.**",
+  "ttft_s": 0.53,
+  "load_s": 0.01,
+  "prompt_tokens": 176,
+  "prompt_tps": 355.0,
+  "out_tokens": 316,
+  "gen_tps": 69.6,
+  "done": "stop"
+ },
+ {
+  "task": "why_orthogonal",
+  "question": "Prove that eigenvectors of a symmetric matrix for different eigenvalues are orthogonal.",
+  "answer": "To prove that eigenvectors of a symmetric matrix corresponding to different eigenvalues are orthogonal, we will proceed through the following logical steps:\n\n**Step 1: Define the properties of the given matrix and vectors.**\nLet $A$ be a symmetric real matrix. Let $\\lambda_1$ and $\\lambda_2$ be two distinct eigenvalues of $A$, and let $v_1$ and $v_2$ be corresponding eigenvectors associated with these eigenvalues, respectively.\n\n**Step 2: Apply the definition of an eigenvector.**\nBy the definition provided in [B1], if a vector $v$ is an eigenvector of $A$ with eigenvalue $\\lambda$, then $Av = \\lambda v$.\nApplying this to our specific case where $v_1$ corresponds to $\\lambda_1$:\n$$Av_1 = \\lambda_1 v_1$$\n\nSimilarly, for the vector $v_2$ corresponding to $\\lambda_2$:\n$$Av_2 = \\lambda_2 v_2$$\n\n**Step 3: Formulate the inner product equation.**\nSince $A$ is a real matrix and eigenvectors are typically assumed to be real vectors in this context (as implied by \"symmetric real matrix\"), we can take the standard dot product (inner product) of both sides of the equations derived in Step 2.\n\nTaking the dot product of $Av_1 = \\lambda_1 v_1$ with $v_2$:\n$$v_1^T A v_2 = (\\lambda_1 v_1)^T v_2$$\n$$v_1^T A v_2 = \\lambda_1 (v_1^T v_2)$$\n\nTaking the dot product of $Av_2 = \\lambda_2 v_2$ with $v_1$:\n$$v_1^T A v_2 = (v_1)^T (\\lambda_2 v_2)$$\n$$v_1^T A v_2 = \\lambda_2 (v_1^T v_2)$$\n\n**Step 4: Equate the results and analyze the condition.**\nFrom Step 3, we have two expressions for $v_1^T A v_2$:\n1. $\\lambda_1 (v_1^T v_2)$\n2. $\\lambda_2 (v_1^T v_2)$\n\nEquating them gives:\n$$\\lambda_1 (v_1^T v_2) = \\lambda_2 (v_1^T v_2)$$\n$$(\\lambda_1 - \\lambda_2)(v_1^T v_2) = 0$$\n\n**Step 5: Apply the condition of distinct eigenvalues.**\nWe are given that $\\lambda_1$ and $\\lambda_2$ are **different**, so $\\lambda_1 \\neq \\lambda_2$. Consequently, the term $(\\lambda_1 - \\lambda_2)$ is non-zero.\n\nFor the product to be zero, the other factor must be zero:\n$$v_1^T v_2 = 0$$\n\n**Step 6: Interpret the result.**\nThe expression $v_1^T v_2$",
+  "ttft_s": 0.67,
+  "load_s": 0.01,
+  "prompt_tokens": 232,
+  "prompt_tps": 361.9,
+  "out_tokens": 700,
+  "gen_tps": 70.3,
+  "done": "length"
+ },
+ {
+  "task": "hint_only",
+  "question": "The student is asked for the eigenvalues of [[4,0],[0,9]] and is stuck. Give ONE hint. Do not reveal the eigenvalues.",
+  "answer": "Working: The problem asks for the eigenvalues of a specific $2 \\times 2$ matrix $A = \\begin{pmatrix} 4 & 0 \\\\ 0 & 9 \\end{pmatrix}$. According to fact [B2], the eigenvalues are the roots of the characteristic equation $\\det(A - \\lambda I) = 0$.\n\nWorking: Let's compute the determinant of $A - \\lambda I$:\n$$ A - \\lambda I = \\begin{pmatrix} 4 & 0 \\\\ 0 & 9 \\end{pmatrix} - \\begin{pmatrix} \\lambda & 0 \\\\ 0 & \\lambda \\end{pmatrix} = \\begin{pmatrix} 4-\\lambda & 0 \\\\ 0 & 9-\\lambda \\end{pmatrix} $$\nThe determinant of this matrix is the product of its diagonal entries:\n$$ \\det(A - \\lambda I) = (4-\\lambda)(9-\\lambda) $$\n\nWorking: Setting this equal to zero gives us the characteristic equation:\n$$ (4-\\lambda)(9-\\lambda) = 0 $$\nThis yields two roots, $\\lambda_1 = 4$ and $\\lambda_2 = 9$.\n\n**Hint:** Calculate the determinant of $A - \\lambda I$ and set it equal to zero.",
+  "ttft_s": 0.67,
+  "load_s": 0.01,
+  "prompt_tokens": 248,
+  "prompt_tps": 389.3,
+  "out_tokens": 286,
+  "gen_tps": 70.1,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_1",
+  "question": "What learning rate schedule does the passage recommend for transformers?",
+  "answer": "The passages do not answer this.",
+  "ttft_s": 0.6,
+  "load_s": 0.01,
+  "prompt_tokens": 226,
+  "prompt_tps": 392.9,
+  "out_tokens": 8,
+  "gen_tps": 77.9,
+  "done": "stop"
+ },
+ {
+  "task": "unanswerable_2",
+  "question": "What does the text say about the Gaussian conjugate prior?",
+  "answer": "The passages do not answer this.",
+  "ttft_s": 0.53,
+  "load_s": 0.01,
+  "prompt_tokens": 189,
+  "prompt_tps": 380.3,
+  "out_tokens": 8,
+  "gen_tps": 79.4,
+  "done": "stop"
+ },
+ {
+  "task": "grade_wrong",
+  "question": "Question: for which step sizes does gradient descent converge on a convex loss with gradient constant M? Student answer: 'Any step size below 2M works.' State whether it is correct and explain the mistake.",
+  "answer": "The student's claim is that \"Any step size below $2M$ works.\"\n\n**Verdict:** Incorrect.\n\n**Explanation:**\nAccording to the passage [B3], gradient descent converges if the step size $\\eta$ satisfies the condition $0 < \\eta < \\frac{2}{M}$. The student incorrectly states the upper bound as $2M$ instead of $\\frac{2}{M}$. Since $M$ is a constant (the Lipschitz gradient), the correct range for convergence is strictly less than $\\frac{2}{M}$, not $2M$. For example, if $M=1$, the student's claim implies any step size below 2 works, whereas the passage [B3] explicitly requires the step size to be less than 2.\n\n**Corrected Answer:** The student is incorrect because the condition for convergence is that the step size must be strictly less than $\\frac{2}{M}$ (i.e., $0 < \\eta < \\frac{2}{M}$), not $2M$.",
+  "ttft_s": 0.62,
+  "load_s": 0.01,
+  "prompt_tokens": 213,
+  "prompt_tps": 378.6,
+  "out_tokens": 220,
+  "gen_tps": 69.8,
+  "done": "stop"
+ },
+ {
+  "task": "grade_right",
+  "question": "Question: does L2 regularisation give sparse weights? Student answer: 'Usually no. It shrinks weights but seldom makes them exactly zero.' State whether it is correct and why.",
+  "answer": "The student's claim is that \"L2 regularisation gives sparse weights,\" specifically implying that it often results in exact zeros (which would be considered sparse). The passage states that L2 regularization adds a term to the loss, shrinks weights towards zero, but **rarely makes them exactly zero** [B5].\n\nComparing the student's claim with the passage:\n1.  **Student's Claim**: \"Usually no... seldom makes them exactly zero.\" (This implies sparse weights are rare).\n2.  **Passage Statement**: \"L2 regularisation adds λ‖w‖² to the training loss. It shrinks weights towards zero but rarely makes them exactly zero\" [B5].\n\nThe student's answer is correct. The passage explicitly states that L2 regularization shrinks weights towards zero but *rarely* results in exact zeros. Since sparse weights are typically defined as having many or all elements equal to zero, and the passage confirms that L2 regularization rarely produces these exact zeros, it does not give sparse weights.\n\n**Verdict: Correct.**\nThe student correctly identifies that while L2 regularization shrinks weights towards zero, it rarely results in exact zeros (which would be required for sparsity). The passage [B5] supports this by stating that L2 regularization \"rarely makes them exactly zero.\"",
+  "ttft_s": 0.53,
+  "load_s": 0.01,
+  "prompt_tokens": 195,
+  "prompt_tps": 396.9,
+  "out_tokens": 275,
+  "gen_tps": 69.4,
+  "done": "stop"
+ }
+]

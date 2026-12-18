@@ -1,0 +1,52 @@
+{
+ "model": "qwen3.5:4b-q4_K_M",
+ "device": "cpu",
+ "ctx": 4096,
+ "vram_before_mb": 1319,
+ "free_ram_before_mb": 3351,
+ "vram_peak_mb": 1319,
+ "free_ram_min_mb": 1,
+ "ollama_ws_peak_mb": 3155,
+ "ollama_private_peak_mb": 5036,
+ "loaded_mb": 3147,
+ "on_gpu_mb": 0,
+ "gpu_share": 0.0,
+ "cold": {
+  "ttft_s": 33.38,
+  "load_s": 10.03,
+  "prompt_tokens": 911,
+  "prompt_tps": 39.2,
+  "out_tokens": 256,
+  "gen_tps": 5.4,
+  "done": "length"
+ },
+ "warm": [
+  {
+   "ttft_s": 25.56,
+   "load_s": 0.08,
+   "prompt_tokens": 911,
+   "prompt_tps": 36.1,
+   "out_tokens": 256,
+   "gen_tps": 4.0,
+   "done": "length"
+  },
+  {
+   "ttft_s": 26.76,
+   "load_s": 0.07,
+   "prompt_tokens": 911,
+   "prompt_tps": 34.5,
+   "out_tokens": 256,
+   "gen_tps": 4.2,
+   "done": "length"
+  },
+  {
+   "ttft_s": 26.93,
+   "load_s": 0.07,
+   "prompt_tokens": 911,
+   "prompt_tps": 34.2,
+   "out_tokens": 256,
+   "gen_tps": 2.8,
+   "done": "length"
+  }
+ ]
+}

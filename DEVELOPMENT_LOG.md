@@ -7,3 +7,13 @@
 - Keyword search under 0.3 ms per query; exact search of 5,000 random 768-dimension vectors about 1 ms.
 - Not measured: model speed, embedding quality, equation grouping, table accuracy.
 - Created these six documents as proposals. No application code, tests or Git repository yet.
+
+## 2026-12-18: M0 benchmarks
+- Owner approved M0 and SQLite with NumPy vectors.
+- Created the repository; `.gitignore` was the first commit.
+- Installed Ollama 0.40.23 for the current user. Set `OLLAMA_NO_CLOUD=1` and `OLLAMA_MAX_LOADED_MODELS=1`; the server log confirms that cloud is disabled. It listens on 127.0.0.1 only.
+- Downloaded five models, about 6.5 GB.
+- Ran speed, stability, teaching, equation, embedding and extraction tests. Results: `M0_RESULTS.md`; raw data: `benchmarks/results/`.
+- Book text was processed locally and only counts were printed.
+- Fixed during the work: position markers recorded before paragraphs began; tall brackets dropped as control characters.
+- Not done: hand check of the real-book sample.

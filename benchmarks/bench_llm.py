@@ -1,6 +1,6 @@
 """Measure local models through Ollama: speed, memory, offload, stability, and sample teaching answers.
 
-Usage: python bench_llm.py speed|stability|teach|latex <model> [gpu|cpu]
+Usage: python bench_llm.py speed|stability|teach|teach_reason|latex <model> [gpu|cpu]
 Prompts are invented, so every output can be shared safely.
 """
 import base64
@@ -26,6 +26,10 @@ PASSAGES = {
 }
 RULES = ("You are a careful university teacher. Use only the numbered passages. Cite each claim with its passage ID in square brackets, "
          "such as [B1]. If the passages do not contain the answer, reply exactly: The passages do not answer this. Be concise.")
+RULES_REASON = ("You are a careful university teacher. Take facts from the numbered passages and cite them by ID, such as [B1]. "
+                "You may calculate, prove and give worked examples from those facts; label steps of your own as 'Working'. "
+                "Only if the passages are about a different topic than the question, reply exactly: The passages do not answer this. "
+                "When judging a student's answer, first quote the student's claim and the passage's statement, compare them, then give the verdict.")
 TASKS = [
     ("explain_eigen", ["B1", "B2"], "Explain what an eigenvector means geometrically, then find the eigenvalues of [[2,1],[1,2]] step by step."),
     ("explain_step", ["B3"], "Explain why too large a step size makes gradient descent diverge. Use L(w) = w² (so M = 2) with η = 1.5 and w = 1 as a worked example."),
@@ -177,10 +181,14 @@ def stability(model, device, n=15):
                 "looping": sum(bool(m.get("looping")) for m in out), "gen_tps": [m.get("gen_tps") for m in out], "ttft_s": [m.get("ttft_s") for m in out]}
 
 
-def teach(model, device):
+def teach_reason(model, device):
+    return teach(model, device, RULES_REASON)
+
+
+def teach(model, device, rules=RULES):
     res = []
     for name, ids, q in TASKS:
-        text, m = generate(model, [{"role": "system", "content": RULES}, {"role": "user", "content": context(ids) + "\n\n" + q}], device, 700)
+        text, m = generate(model, [{"role": "system", "content": rules}, {"role": "user", "content": context(ids) + "\n\n" + q}], device, 700)
         res.append({"task": name, "question": q, "answer": text, **m})
         print("=====", name, m["gen_tps"], "tok/s", m["done"], "\n" + text)
     return res

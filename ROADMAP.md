@@ -1,4 +1,4 @@
-# Roadmap (proposed)
+# Roadmap (approved; M0 measured, M1 awaiting approval)
 
 A milestone starts only after the previous gate passes.
 
