@@ -6,6 +6,8 @@
 
 **Build a study coach that picks your next step, makes you attempt it, repairs the gap from your own books, and tests you again later without help.** It reports what you have shown, and says just as clearly what has never been tested.
 
+**It belongs to you, not to one textbook.** Your library can hold many books, editions and notes. Each concept has one learning record, however many books explain it.
+
 The first release covers **nine checked concepts**, runs offline, and uses no live AI.
 
 ## What changed since V2
@@ -81,12 +83,14 @@ The first release demonstrates this on nine concepts. It does **not** yet cover 
 - Two learning paths: first learning and revision.
 - A daily plan with one start button and a cut line.
 - Attempt, point-by-point marking, repair and retest.
-- Your PDF, opened at the right page.
+- A library of your own PDFs, grouped by subject, each primary or supplementary.
+- Several sources per concept, linked by hand, and opened at the right page.
+- Search by concept name or alias, across your linked books.
 - A concept page showing what is shown, what is not, and what it depends on.
 - Checked hints, in order from smallest to largest.
 - Export and delete everything.
 
-**Not included:** interview or exam mode, mixed rounds, timed or spoken answers, interview evidence, live AI, highlighting, paragraph detection, search, other topics, coding practice.
+**Not included:** interview or exam mode, mixed rounds, timed or spoken answers, interview evidence, live AI, highlighting, paragraph detection, search inside book text, automatic linking, other topics, coding practice.
 
 **Release 2:** marks, interview and exam preparation, mixed rounds, and interview evidence with sources.
 
@@ -123,6 +127,7 @@ The product succeeds if students can do more, unaided, weeks later, for the same
 | No independent checker is available | Medium | Use published exercises as the final test |
 | Being wrong often is discouraging | Medium | Short sessions, honest wording, easier step after two misses |
 | The method helps less in mathematics than elsewhere | Medium | The [evidence is thinner there](FINAL_LEARNING_MODEL.md), so we test before building more |
+| The library grows into the product | Medium | One library screen in release 1. Search and suggestions wait for R3 |
 | Features creep back in | High | Release gates and the avoid list in [the roadmap](FINAL_IMPLEMENTATION_ROADMAP.md) |
 
 ## The set
@@ -132,6 +137,9 @@ The product succeeds if students can do more, unaided, weeks later, for the same
 | [FINAL_LEARNING_MODEL.md](FINAL_LEARNING_MODEL.md) | Entry paths, skills, evidence and the role of AI |
 | [FINAL_UX_SPEC.md](FINAL_UX_SPEC.md) | Screens and wording |
 | [FINAL_ARCHITECTURE.md](FINAL_ARCHITECTURE.md) | System, content packs, answer checking and updates |
+| [MULTI_BOOK_ARCHITECTURE.md](MULTI_BOOK_ARCHITECTURE.md) | How many books share one learning record |
+| [BOOK_AND_CONCEPT_DATA_MODEL.md](BOOK_AND_CONCEPT_DATA_MODEL.md) | Tables and rules for books and concepts |
+| [MULTI_BOOK_VALIDATION_PLAN.md](MULTI_BOOK_VALIDATION_PLAN.md) | How to test that design |
 | [FINAL_VALIDATION_PLAN.md](FINAL_VALIDATION_PLAN.md) | What to measure, and what it can prove |
 | [FINAL_IMPLEMENTATION_ROADMAP.md](FINAL_IMPLEMENTATION_ROADMAP.md) | Order, effort and gates |
 | [FINAL_DECISION_REGISTER.md](FINAL_DECISION_REGISTER.md) | Every major decision, with its evidence and limits |

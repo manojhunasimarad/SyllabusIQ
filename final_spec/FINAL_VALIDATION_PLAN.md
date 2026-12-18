@@ -122,6 +122,8 @@ Only **one** improved repeat is allowed, with new concepts. If it also shows no 
 - Pair 3 builds directly on the eigenvector and SVD packs from R0. Both sides benefit, but perhaps not equally. Report the result with and without it.
 - The app schedules retests, and your usual method may not. The trial compares the whole package, so it cannot say *which* part helped.
 
+**Several books:** R0, R1a and R1b all use one book. Whether the design holds for two or more is tested separately, in [MULTI_BOOK_VALIDATION_PLAN.md](MULTI_BOOK_VALIDATION_PLAN.md).
+
 ## Stage R1b: small pilot
 
 Six to eight classmates for three weeks, after R1a looks promising.

@@ -16,3 +16,11 @@ Updated: 2026-12-18
 - Two-column pages: only 8 of 16 paragraphs that cross a column or page were joined.
 - `mml-book.pdf` is in the project root. Git ignores it.
 - `mml-book.pdf` is also in the Claude project's file library, which is outside this machine.
+
+## Update, 18 December 2026 (evening)
+
+- **M1 is no longer the next step.** The owner approved **R0 only**, a paper trial. R1 needs separate approval.
+- R0 materials are prepared in `r0/`. Start with `r0/START_HERE.md`.
+- **Not done yet:** no person has checked a pack, and no reviewer or student has taken part.
+- The current proposal is in `final_spec/`, including the multi-book design.
+- Next: the owner checks the three packs.

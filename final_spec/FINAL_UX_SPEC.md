@@ -284,9 +284,53 @@ It appears only when a prerequisite is a likely cause: after two misses, or when
 |  Reason     Not tested                         [Try it]  |
 |                                                          |
 |  Needs: inner product      Leads to: least squares, PCA  |
-|  Book: section 3.8         Past answers (3)              |
+|  Read: Book A, section 3.8     Other books (2)           |
+|  Past answers (3)                                        |
 +----------------------------------------------------------+
 ```
+
+### The library
+
+```
++----------------------------------------------------------+
+|  LIBRARY                                  [Add a PDF]    |
+|  Find a concept  [ projection                         ]  |
+|                                                          |
+|  Linear algebra                                          |
+|    Book A, 1st ed.      primary          6 concepts      |
+|    Book B, 4th ed.      supplementary    4 concepts      |
+|    Lecture notes, 2026  supplementary    scan            |
+|                                                          |
+|  Statistics                                              |
+|    Book A, 1st ed.      supplementary    2 concepts      |
++----------------------------------------------------------+
+```
+
+**Adding a PDF** asks for the title, edition and subject, and whether it is primary. The app fills in what the file says. Then it shows three pages: "Is this printed page 1?"
+
+**Finding a concept** searches names and aliases, and lists every place you have linked:
+
+```
++----------------------------------------------------------+
+|  Orthogonal projection     also: projection onto a       |
+|                            subspace                      |
+|                                                          |
+|  Book A, 1st ed.   section 3.8, p. 81    derives  [Open] |
+|  Book B, 4th ed.   section 6.3, p. 211   proves   [Open] |
+|                                                          |
+|  These books use different symbols.            [Compare] |
+|  Not linked: Lecture notes, 2026          [Add a place]  |
+|                                                          |
+|  Your progress is the same in every book.                |
++----------------------------------------------------------+
+```
+
+- Book names and pages here are examples.
+- The screen says "Searches concept names, not the text of your books".
+- While studying, only the first primary source is shown. Others sit behind "Other books".
+- Switching books keeps the question, the draft answer and all progress.
+- If no book is linked: "None of your books is linked to this yet. You can still study it."
+- Removing a book says what goes and what stays: "2 links will be removed. Your 14 answers stay."
 
 ## 8. Three highlighting marks (second release)
 
@@ -335,7 +379,9 @@ Select text, then choose one. The menu has three options and nothing else.
 | Situation | What the student sees |
 |---|---|
 | No book added | Everything works except "Show in the book" |
-| A different edition | "Do these three pages match?" before any page link is used |
+| A different edition | It is added separately, with no links. "Do these three pages match?" before any suggested link is used |
+| A scanned book | Opens and links normally. "This is a scan, so its text can't be searched" |
+| Sources disagree | Both places, side by side, with your note. The app does not choose |
 | PDF moved or missing | "I can't find this file", with a button to locate it |
 | Content corrected | "We fixed an error in this question. Your answer from 4 January needs another look." |
 | No unused question left | An older question, marked "You've seen this before" |

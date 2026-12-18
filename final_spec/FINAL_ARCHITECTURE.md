@@ -1,6 +1,6 @@
 # Final architecture
 
-One local web app, one Python process, one SQLite file, and a folder of content packs. This confirms V2's structure, and adds what your fourth challenge showed was missing: how content is written, checked, reused and updated.
+One local web app, one Python process, one SQLite file, a folder of content packs, and a library of your own books. **The learning engine does not depend on any book.** This confirms V2's structure, and adds what your fourth challenge showed was missing: how content is written, checked, reused and updated.
 
 ## System
 
@@ -10,7 +10,7 @@ flowchart LR
     UI[React and PDF.js] --> API[FastAPI on 127.0.0.1]
     API --> CORE[Study rules]
     API --> DB[(SQLite)]
-    API --> PDF[(Your PDFs)]
+    API --> PDF[(Your library)]
     CORE --> CHECK[Answer checks]
   end
   subgraph Make["Done in advance"]
@@ -68,7 +68,7 @@ In the sample, 9 points support 8 written questions and 2 numeric templates. Eve
 - Compute, with **two templates of four fixed, checked variants each**.
 - Notation, with accepted alternatives.
 - A record of who or what has checked it. "Machine" never means a person.
-- Links to book sections. No book text.
+- Optional links to book sections, as suggestions. A pack works with any book, or none. No book text.
 
 That makes 10 questions to check per pack, 30 for R0 and **90 for all nine packs**. The [learning model](FINAL_LEARNING_MODEL.md) has the full count.
 
@@ -176,9 +176,16 @@ I rejected two shortcuts. Community writing needs a community we do not have. Au
 | `plan_entries` | Order, path, above or below the cut line, student changes |
 | `attempts` | Copy of the question, answer, answer result, reasoning result, point marks, confidence, help, familiarity, checker, review status, time |
 | `attempt_notes` | Corrections, "do not count this", second marker's view |
-| `books`, `page_links` | Files by SHA-256, and page ranges |
+| `works`, `editions`, `files`, `sections`, `page_labels`, `shelves` | Your library. Files are identified by SHA-256 |
+| `concept_names`, `source_links`, `differences` | Aliases, places in books, and where books differ |
 
 Attempts are never edited. Notes are added beside them.
+
+### Many books, one record
+
+Concepts hold progress, and books hold places to read. An attempt stores no book, so adding, switching or deleting one cannot change what you have shown. [MULTI_BOOK_ARCHITECTURE.md](MULTI_BOOK_ARCHITECTURE.md) explains the design, and [BOOK_AND_CONCEPT_DATA_MODEL.md](BOOK_AND_CONCEPT_DATA_MODEL.md) gives the tables and ten rules, M-1 to M-10.
+
+Release 1 needs no vector database, search index or model for this.
 
 ## What is reused from M1_PLAN.md
 
@@ -238,4 +245,4 @@ R1 is not finished until every test passes. **None has been written or run.**
 - One person's check will miss errors. A second person sees only a sample.
 - Points suit explanations and derivations with clear steps. They suit open design questions badly.
 - Numeric checks cannot see a correct answer reached by wrong reasoning.
-- Book links depend on the edition.
+- Book links depend on the edition. Each one belongs to a single file.

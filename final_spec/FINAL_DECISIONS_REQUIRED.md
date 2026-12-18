@@ -1,43 +1,41 @@
 # Decisions that need you
 
-Two are needed now. Two can wait. Everything else is decided, with reasons, in [the register](FINAL_DECISION_REGISTER.md).
+Updated 18 December 2026, after you approved R0. Everything else is decided, with reasons, in [the register](FINAL_DECISION_REGISTER.md).
 
-## Before R0
+## Decided
 
-### 1. Do you approve R0, using this specification?
+**R0 is approved.** You did this on 18 December 2026. It covers R0 only. The materials are ready in [r0/START_HERE.md](../r0/START_HERE.md).
 
-**My recommendation: yes.**
+## Needed during R0
 
-- It replaces M1 as the next step. M1 would not be built as planned.
-- It takes about 9 to 14 hours of your time, spread over one or more weeks.
-- It includes no application code, installation, hardware or live AI.
-- It does **not** approve R1.
-
-If you say no, nothing changes, and M1 stays paused.
-
-### 2. Who will be the independent reviewer?
+### 1. Who will be the independent reviewer?
 
 **My recommendation: one classmate who is confident in linear algebra**, for about an hour. They solve 10 questions without seeing the answers.
 
-This cannot be you or me. You will have checked the packs, and I wrote them. R0 can start before you have a name, but it **cannot pass** without this review.
+This cannot be you or me. You can begin checking before you have a name, but R0 **cannot pass** without this review. You will also need three to five other students.
 
-You will also need three to five other students for the paper sessions.
+### 2. Could the results be used for coursework, a thesis or a publication?
+
+**My recommendation: treat R0 as an informal test.** If the answer may be yes, ask your supervisor about ethics approval **before the first student session**. It is usually hard to fix afterwards. I have not checked NITK's rules.
 
 ## After R0
 
 ### 3. Three marks or seven colours?
 
-**My recommendation: decide after the R0 comparison.** Your project instructions call the seven colours permanent, so they stay until you say otherwise. Highlighting is not built until R2, so waiting costs nothing.
+Decide after the comparison. Your seven colours stay until you say otherwise.
 
 ### 4. Do you approve R1?
 
-I will ask this with the R0 results in front of you. At that point you would also confirm:
+I will ask this with the R0 results in front of you. R1 would now include a **small library of several books**, as you asked. That is more than the earlier plan, where other books waited for R3. You would also confirm:
 
 - an independent person to write or choose the final test questions and mark them, about 5 to 6 hours;
 - that the coins are tossed and recorded before packs 4 to 9 are written.
 
+### 5. Which second book for the multi-book test?
+
+Not needed until after R1a. I suggest *Linear Algebra Done Right*, 4th edition, which its author offers free. I would ask before downloading anything.
+
 ## Not being asked
 
-- **Hardware:** none is needed for R0 to R3.
-- **Paid services:** none.
-- **Small design details:** decided, as you asked.
+- **Hardware and paid services:** none is needed.
+- **Small content and design details:** decided, as you asked.

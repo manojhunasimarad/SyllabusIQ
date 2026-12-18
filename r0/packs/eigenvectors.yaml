@@ -1,0 +1,279 @@
+# DRAFT. NOT VERIFIED BY A PERSON. Do not study from it or show it to a student yet.
+id: eigenvectors
+revision: 1
+title: Eigenvalues and eigenvectors
+status: draft
+
+provenance:
+  written_by: AI (Claude), 2026-12-18, from general knowledge
+  book_text_copied: none intended   # see r0/PACK_QA_REPORT.md for the overlap check
+  applies_to: every explanation, hint, question, answer and proof in this file
+
+verification:
+  # "machine" means a program or the AI author checked it. It never means a person did.
+  machine:
+    date: 2026-12-18
+    checked: See r0/PACK_QA_REPORT.md
+    not_checked: Whether the wording is clear, complete and good teaching
+  human:
+    checked_by: null
+    checked_on: null
+    minutes_spent: null
+  textbook:
+    status: not verified
+    to_confirm:
+      - The linked section covers this concept, and where it starts and ends
+      - The book's definition agrees with point definition, including that v is not zero
+      - The book defines the characteristic polynomial as det(A - lambda I) or det(lambda I - A). The roots are the same
+      - The book's statements on independence and symmetric matrices agree with points independent and symmetric
+      - Whether the book allows complex eigenvalues where this pack says "no real eigenvalues"
+
+notation:
+  setting: A is a square matrix of real numbers. Eigenvalues and eigenvectors are real unless the question says otherwise.
+  symbols:
+    "lambda": An eigenvalue, which is a number. It may be zero or negative
+    "v": An eigenvector, which is never the zero vector
+    "I": The identity matrix
+    "det A": The determinant of A
+    "a.b": The dot product of a and b. The same number as a^T b
+    "A^k": A multiplied by itself k times
+  also_accept:
+    - "det(lambda I - A) = 0 in place of det(A - lambda I) = 0"
+    - "Any nonzero multiple of a correct eigenvector, unless the question fixes one entry"
+    - "Any clearly stated letters for the eigenvalue and eigenvector"
+
+objectives:
+  - Say what an eigenvector and its eigenvalue mean, including zero and negative eigenvalues
+  - Find the eigenvalues of a 2 by 2 matrix, and an eigenvector for a given eigenvalue
+  - Derive the determinant condition, and prove simple facts from the definition
+
+needs: [matrix-vector-product, linear-independence, determinant]
+prerequisite_checks:   # a quick look at what may be missing; never counted
+  - {checks: matrix-vector-product, question: "Work out [[2, 1], [0, 3]] times the vector (1, 1).", answer: "(3, 3)"}
+  - {checks: determinant, question: "Find the determinant of [[2, 1], [4, 2]]. Is the matrix invertible?", answer: "The determinant is 0, so it is not invertible."}
+unlocks: [svd, pca]
+skills: [explain, compute, reason]
+
+points:
+  definition:
+    text: An eigenvector of A is a nonzero vector v with Av = lambda v for some number lambda. That number is its eigenvalue.
+    hint: Apply A to v. Does the result still lie on the line through v?
+    misconception: An eigenvector is a vector that A leaves unchanged.
+  scaling:
+    text: Any nonzero multiple of an eigenvector is also an eigenvector, with the same eigenvalue.
+    hint: Put 2v into the definition and take the 2 outside.
+    misconception: Doubling the eigenvector doubles the eigenvalue.
+  characteristic:
+    text: The number lambda is an eigenvalue of A exactly when A - lambda I is not invertible, which means det(A - lambda I) = 0.
+    hint: Move everything in Av = lambda v to one side.
+    misconception: The eigenvalues are the numbers on the diagonal. That is true for triangular matrices, but not in general.
+  zero:
+    text: Zero is an eigenvalue of A exactly when A is not invertible.
+    hint: What does Av = 0v say about a nonzero v?
+    misconception: Zero cannot be an eigenvalue, because the zero vector cannot be an eigenvector.
+  no_real:
+    text: A real matrix may have no real eigenvalues. Then it has no real eigenvectors either.
+    hint: Is there any direction that the matrix does not turn?
+    misconception: Every square real matrix has a real eigenvector.
+  powers:
+    text: If Av = lambda v, then A^k v = lambda^k v for every positive whole number k.
+    hint: Apply A to both sides of Av = lambda v.
+    misconception: A^2 has the same eigenvalues as A.
+  independent:
+    text: Eigenvectors that belong to different eigenvalues are linearly independent.
+    hint: Suppose a combination of them is zero. What changes when you apply A to it?
+    misconception: Eigenvectors that belong to different eigenvalues are always orthogonal.
+  symmetric:
+    text: If A is real and symmetric, eigenvectors that belong to different eigenvalues are orthogonal.
+    hint: Work out (Av).w in two ways, using A^T = A to move A to the other side.
+    misconception: This holds for every square matrix.
+
+explanation:
+  uses: [definition]
+  text: >
+    Most vectors change direction when a matrix acts on them. An eigenvector does not leave its own line.
+    The matrix only stretches it, shrinks it, flips it, or sends it to zero. The eigenvalue says how much.
+    With eigenvalue 3 the vector becomes three times as long. With eigenvalue -1 it keeps its length and points
+    the opposite way. With eigenvalue 0 it becomes the zero vector.
+intuition:
+  - A matrix has its own natural directions. Along them, multiplying by the matrix is as simple as multiplying by a number.
+  - Apply the matrix again and again. Along an eigenvector, the same scaling simply repeats.
+
+prediction:   # shown before a first lesson; never counted
+  question: >
+    A photo is stretched to twice its width. Its height stays the same. Imagine arrows drawn from the centre
+    in every direction. Which arrows still point along the same line afterwards?
+  answer: "The horizontal ones, which become twice as long, and the vertical ones, which do not change. Every other arrow turns."
+
+worked_example:
+  question: Find the eigenvalues of A = [[2, 3], [1, 4]], and an eigenvector for each.
+  steps:
+    - {do: "Look for lambda with det(A - lambda I) = 0.", why: "Only then does (A - lambda I) v = 0 have a nonzero solution.", points: [characteristic]}
+    - {do: "(2 - lambda)(4 - lambda) - 3 = lambda^2 - 6 lambda + 5 = (lambda - 1)(lambda - 5). So lambda is 1 or 5.", why: "These are the only two eigenvalues."}
+    - {do: "For lambda = 5, solve (A - 5I) v = 0. Both rows say v1 = v2, so take v = (1, 1).", why: "Any nonzero multiple would do as well.", points: [scaling]}
+    - {do: "For lambda = 1, both rows of (A - I) v = 0 say v1 + 3 v2 = 0, so take v = (3, -1).", why: "The method is the same for each eigenvalue.", leave_blank: true}
+    - {do: "Check: A (1, 1) = (5, 5) and A (3, -1) = (3, -1).", why: "Checking against the definition catches most mistakes.", points: [definition]}
+
+marking:
+  written: Mark each "must show" line yes, partly or no. All must be yes for a pass. Any wording, notation or valid route is accepted.
+  slip: A small arithmetic or copying slip does not matter if no "must show" line depends on it.
+  compute: The answer must be right, and the method valid. Record "method sound, slip" when only the arithmetic is wrong.
+  unsure: If an answer may be valid but differs from the model solution, write "needs review". It counts neither way until settled.
+
+items:
+  - id: eigenvectors-explain-1
+    skill: explain
+    familiarity: same
+    question: What does it mean, in terms of direction and length, for v to be an eigenvector of A with eigenvalue lambda? What happens if lambda is negative?
+    essential: [definition]
+    must_establish:
+      - A sends v to a multiple of itself, so it stays on the same line through zero
+      - The size of lambda says how much the length changes
+      - A negative lambda reverses the direction
+    model_solution: >
+      A sends v to lambda v, so the result lies on the same line through zero. Its length is multiplied by the size of lambda.
+      If lambda is negative, the vector also points the opposite way.
+    also_valid: ["An account built on one clear example, if it states the general idea"]
+  - id: eigenvectors-explain-2
+    skill: explain
+    familiarity: changed
+    question: The vector (1, 2) is an eigenvector of A with eigenvalue 3. A friend says that (-2, -4) is then an eigenvector with eigenvalue -6. What is right, and what is wrong?
+    essential: [scaling]
+    must_establish:
+      - (-2, -4) is an eigenvector
+      - Its eigenvalue is 3, not -6
+      - A reason, such as working out A(-2, -4)
+    model_solution: >
+      The friend is right that (-2, -4) is an eigenvector, since it is -2 times (1, 2). The eigenvalue is wrong.
+      A(-2, -4) = -2 A(1, 2) = -2 times 3 (1, 2) = 3 (-2, -4), so the eigenvalue is still 3.
+    also_valid: ["Saying that the eigenvalue belongs to the whole line, not to one vector on it"]
+  - id: eigenvectors-explain-3
+    skill: explain
+    familiarity: changed
+    question: A square matrix A has 0 as an eigenvalue. Is A invertible? Does this mean that the zero vector is an eigenvector? Explain both answers.
+    essential: [zero, definition]
+    must_establish:
+      - A is not invertible
+      - The reason, which is that some nonzero v is sent to zero
+      - The zero vector is never an eigenvector, by definition
+    model_solution: >
+      There is a nonzero v with Av = 0v = 0. A also sends the zero vector to zero, so two different vectors have the same
+      result and A cannot be undone. It is not invertible. The zero vector is still not an eigenvector, because the definition requires
+      a nonzero vector. The eigenvector here is v.
+    also_valid: ["Using det(A - 0I) = det A = 0 for the first part"]
+  - id: eigenvectors-explain-4
+    skill: explain
+    familiarity: unfamiliar
+    question: One matrix turns every vector in the plane by 90 degrees about zero. Another turns every vector by 180 degrees. Which of them has real eigenvectors, and what are the eigenvalues? Explain without calculating.
+    essential: [no_real, definition]
+    must_establish:
+      - The 90 degree turn has no real eigenvectors, because every nonzero vector leaves its line
+      - For the 180 degree turn, every nonzero vector is an eigenvector
+      - The eigenvalue for the 180 degree turn is -1
+    model_solution: >
+      Turning by 90 degrees moves every nonzero vector off its own line, so there are no real eigenvectors or eigenvalues.
+      Turning by 180 degrees sends each v to -v. This is on the same line, so every nonzero vector is an eigenvector, with eigenvalue -1.
+    also_valid: ["Writing down the two matrices and checking them"]
+
+  - id: eigenvectors-reason-1
+    skill: reason
+    familiarity: same
+    question: Show that lambda is an eigenvalue of A exactly when det(A - lambda I) = 0. You may use the fact that a square matrix M has a nonzero solution of Mv = 0 exactly when det M = 0.
+    essential: [characteristic]
+    must_establish:
+      - Av = lambda v can be rewritten as (A - lambda I) v = 0
+      - v must be nonzero
+      - The argument works in both directions
+    model_solution:
+      - "lambda is an eigenvalue exactly when Av = lambda v for some nonzero v."
+      - "Since lambda v = lambda I v, the equation is the same as (A - lambda I) v = 0."
+      - "So lambda is an eigenvalue exactly when (A - lambda I) v = 0 has a nonzero solution."
+      - "By the given fact with M = A - lambda I, that happens exactly when det(A - lambda I) = 0."
+      - "Each step says \"exactly when\", so the argument holds in both directions."
+    also_valid: ["Proving the two directions separately"]
+  - id: eigenvectors-reason-2
+    skill: reason
+    familiarity: changed
+    question: Let v be an eigenvector of A with eigenvalue lambda. Prove that v is also an eigenvector of A^2 and of A + 5I, and find the eigenvalue in each case.
+    essential: [powers, definition]
+    must_establish:
+      - A^2 v = lambda^2 v, with the working shown
+      - (A + 5I) v = (lambda + 5) v
+      - v is nonzero, so it counts as an eigenvector in both cases
+    model_solution:
+      - "v is nonzero and Av = lambda v."
+      - "A^2 v = A(Av) = A(lambda v) = lambda (Av) = lambda^2 v. So the eigenvalue for A^2 is lambda^2."
+      - "(A + 5I) v = Av + 5v = lambda v + 5v = (lambda + 5) v. So the eigenvalue for A + 5I is lambda + 5."
+      - "The vector v is the same nonzero vector throughout, so it is an eigenvector of both matrices."
+    also_valid: ["Accept a proof that does not repeat that v is nonzero, if it starts by saying that v is an eigenvector"]
+  - id: eigenvectors-reason-3
+    skill: reason
+    familiarity: changed
+    question: Let v and w be eigenvectors of A with different eigenvalues. Prove that v and w are linearly independent.
+    essential: [independent]
+    must_establish:
+      - The proof starts from a combination a v + b w = 0
+      - Applying A gives a second equation
+      - Combining the two, and using the fact that the eigenvalues differ, gives a = 0 and b = 0
+    model_solution:
+      - "Let Av = lambda v and Aw = mu w, with lambda not equal to mu. Suppose a v + b w = 0."
+      - "Apply A to both sides: a lambda v + b mu w = 0."
+      - "Multiply the first equation by mu: a mu v + b mu w = 0."
+      - "Subtract: a (lambda - mu) v = 0."
+      - "lambda - mu is not 0 and v is not the zero vector, so a = 0."
+      - "Then b w = 0, and w is not the zero vector, so b = 0."
+      - "Only the zero combination gives zero, so v and w are linearly independent."
+    also_valid: ["For two nonzero vectors, dependent means that w = c v. Then w would have the same eigenvalue as v, which is a contradiction"]
+  - id: eigenvectors-reason-4
+    skill: reason
+    familiarity: unfamiliar
+    question: A is a real symmetric matrix. Let v and w be eigenvectors of A with different eigenvalues. Prove that v and w are orthogonal, and say where you used symmetry.
+    essential: [symmetric]
+    must_establish:
+      - (Av).w = v.(Aw), because A is symmetric
+      - Both sides are written using the eigenvalues
+      - The eigenvalues differ, so v.w must be 0
+      - The step that uses symmetry is named
+    model_solution:
+      - "Let Av = lambda v and Aw = mu w, with lambda not equal to mu."
+      - "(Av).w = (Av)^T w = v^T A^T w."
+      - "A is symmetric, so A^T = A. This is where symmetry is used. So (Av).w = v^T A w = v.(Aw)."
+      - "The left side is lambda (v.w). The right side is mu (v.w)."
+      - "So (lambda - mu)(v.w) = 0."
+      - "lambda - mu is not 0, so v.w = 0. The vectors are orthogonal."
+    also_valid: ["Starting from v^T A w and evaluating it in two ways"]
+
+  # Enter decimals or simple fractions. See "Judging answers" in FINAL_LEARNING_MODEL.md for rounding.
+  - id: eigenvectors-compute-values
+    skill: compute
+    familiarity: same
+    template: "Find both eigenvalues of A = {A}. Write the smaller one first."
+    essential: [characteristic]
+    check: numbers_equal
+    tolerance: 0.01
+    method: "Solve det(A - lambda I) = 0. For [[a, b], [c, d]] this is lambda^2 - (a + d) lambda + (a d - b c) = 0."
+    variants:
+      - {id: v1, A: [[4, 1], [2, 3]], answer: ["2", "5"], solution: "lambda^2 - 7 lambda + 10 = 0. The sum is 7 and the product is 10, so lambda = 2 or 5."}
+      - {id: v2, A: [[1, 2], [2, 1]], answer: ["-1", "3"], solution: "lambda^2 - 2 lambda - 3 = 0. The sum is 2 and the product is -3, so lambda = -1 or 3."}
+      - {id: v3, A: [[5, -2], [1, 2]], answer: ["3", "4"], solution: "lambda^2 - 7 lambda + 12 = 0. The sum is 7 and the product is 12, so lambda = 3 or 4."}
+      - {id: v4, A: [[0, 1], [-2, -3]], answer: ["-2", "-1"], solution: "lambda^2 + 3 lambda + 2 = 0. The sum is -3 and the product is 2, so lambda = -2 or -1."}
+  - id: eigenvectors-compute-vector
+    skill: compute
+    familiarity: changed
+    template: "The number {lam} is an eigenvalue of A = {A}. Find the eigenvector for it whose first entry is 1."
+    essential: [definition]
+    check: vector_equal
+    tolerance: 0.01
+    method: "Solve (A - lambda I) v = 0, then scale v so that its first entry is 1. Check that Av = lambda v."
+    variants:
+      - {id: v1, A: [[2, 1, 0], [1, 2, 0], [0, 0, 5]], lam: 1, answer: ["1", "-1", "0"], solution: "A - lambda I = [[1, 1, 0], [1, 1, 0], [0, 0, 4]]. Setting the first entry to 1 and solving gives v = (1, -1, 0). Check: Av = (1, -1, 0)."}
+      - {id: v2, A: [[1, 2, 0], [0, 3, 0], [2, 4, 2]], lam: 3, answer: ["1", "1", "6"], solution: "A - lambda I = [[-2, 2, 0], [0, 0, 0], [2, 4, -1]]. Setting the first entry to 1 and solving gives v = (1, 1, 6). Check: Av = (3, 3, 18)."}
+      - {id: v3, A: [[2, 0, 1], [0, 3, 0], [1, 0, 2]], lam: 1, answer: ["1", "0", "-1"], solution: "A - lambda I = [[1, 0, 1], [0, 2, 0], [1, 0, 1]]. Setting the first entry to 1 and solving gives v = (1, 0, -1). Check: Av = (1, 0, -1)."}
+      - {id: v4, A: [[3, 1, 0], [0, 2, 1], [0, 0, 1]], lam: 1, answer: ["1", "-2", "2"], solution: "A - lambda I = [[2, 1, 0], [0, 1, 1], [0, 0, 0]]. Setting the first entry to 1 and solving gives v = (1, -2, 2). Check: Av = (1, -2, 2)."}
+
+book_links:
+  - book: mml-2024-01-15
+    section: "4.2"
+    printed_page: 105
+    source_of_page: The PDF's own outline
+    confirmed_by_person: false

@@ -138,6 +138,23 @@ Confidence is my own judgement. "Evidence" means published findings or our measu
 - **Would change it:** a new threat or dependency adds a test. None should be dropped.
 - **Change from V2:** PDFs are opened in a separate process again (D-022), so that a damaged file cannot stop the app.
 
+### F-19. Progress belongs to concepts, never to books
+
+- **Rationale:** you asked for a system that works across a whole library. One record per concept means that changing books loses nothing.
+- **Evidence:** your requirement, and reasoning. Linking by kind of match borrows from the SKOS standard.
+- **Confidence:** high on the separation. Medium on one record fitting every book.
+- **Limits:** books sometimes use one name for different ideas. Then there must be two concepts.
+- **Would change it:** in MB-2, 4 or fewer of 8 concepts fit the model.
+
+### F-20. Several books in R1, linked by hand; search in R3
+
+- **Rationale:** the structure is costly to change later, and the search is not. So the structure comes first.
+- **Evidence:** M0 tested search on one book only.
+- **Confidence:** medium. Linking by hand may prove tedious.
+- **Limits:** R1 search covers concept names, not book text.
+- **Would change it:** linking one concept takes more than 10 minutes.
+- **Change from earlier:** other books were planned for R3.
+
 ## Later releases
 
 ### F-14. Three marks: Key, Stuck and Practise (needs your approval)

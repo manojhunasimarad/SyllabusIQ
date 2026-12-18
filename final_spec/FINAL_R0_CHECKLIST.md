@@ -1,6 +1,6 @@
 # R0 checklist: the paper trial
 
-R0 tests the idea with paper, people and a timer. **No application code, installed packages, hardware or live AI.** Nothing below has been done unless its box is ticked.
+R0 tests the idea with paper, people and a timer. **No application code, installed packages, hardware or live AI.** Nothing below has been done unless its box is ticked. The materials, in the order you need them, are in [r0/START_HERE.md](../r0/START_HERE.md).
 
 ## The five questions
 
@@ -14,7 +14,7 @@ R0 tests the idea with paper, people and a timer. **No application code, install
 
 ## 1. Set up
 
-- [ ] You approve R0.
+- [x] You approve R0. (18 December 2026)
 - [ ] Find one **independent reviewer** who knows linear algebra.
 - [ ] Find three to five **students** who have not seen the content. At least one is new to the topic, and one has studied it before. The reviewer cannot be one of them.
 - [ ] Tell each student what will be noted, that they can stop at any time, and that the method is being tested, not them.
@@ -24,7 +24,7 @@ If you cannot find a reviewer, see "If something goes wrong".
 
 ## 2. Check the projection pack (you)
 
-Use [projection.yaml](sample_pack/projection.yaml). **Record your start and finish time.**
+Use `r0/print/check_projection.pdf`. It holds the [working copy](../r0/packs/projection.yaml) of the pack. **Record your start and finish time.**
 
 - [ ] Cover the model solutions and solve all 8 written questions.
 - [ ] Solve one variant of each template by hand.
@@ -40,8 +40,9 @@ Use [projection.yaml](sample_pack/projection.yaml). **Record your start and fini
 
 ## 3. Prepare the other two packs
 
-- [ ] Claude revises the projection pack, then drafts **eigenvalues and eigenvectors** and **SVD** in the same structure: 8 written questions and 2 templates each.
-- [ ] Claude checks the numbers by program. This does not count as a person's check.
+- [x] Claude drafts **eigenvalues and eigenvectors** and **SVD** in the same structure: 8 written questions and 2 templates each.
+- [x] Claude checks the numbers by program. This does not count as a person's check. See [the report](../r0/PACK_QA_REPORT.md).
+- [ ] Claude corrects the packs after your projection check.
 - [ ] You check both, as in step 2, and record the time for each.
 - [ ] If the third pack takes **more than 3 hours**, stop and tell Claude before continuing.
 
@@ -59,8 +60,8 @@ Allow about an hour. **Finding no error in 10 does not prove that the other 20 a
 
 ## 5. Prepare the paper
 
-- [ ] Claude prepares printable sheets from [the UX specification](FINAL_UX_SPEC.md), one screen per page: first learning, revision, attempt, result, repair, retest, daily plan and gaps. No interview or exam screens.
-- [ ] Claude writes two short pages of similar difficulty for the marks comparison, in our own words.
+- [x] Claude prepares printable sheets from [the UX specification](FINAL_UX_SPEC.md), one screen per page: first learning, revision, attempt, result, repair, retest, daily plan and gaps. No interview or exam screens.
+- [x] Claude writes two short pages of similar difficulty for the marks comparison, in our own words.
 - [ ] Have pens, highlighters in seven colours, a timer and an observation sheet.
 - [ ] Try the whole session on yourself once. Fix anything that does not work.
 
