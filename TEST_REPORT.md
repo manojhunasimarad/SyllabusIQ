@@ -1,4 +1,61 @@
-# Test report, version 0.3.0 (2026-12-19)
+# Test report, version 0.4.0 (2026-12-19)
+
+Each line says where it ran. **Linux is not Windows**, and a part of the tutor tried by hand is not the tutor.
+
+## Real model, on the owner's Windows laptop (qwen3.5:2b-q4_K_M, Ollama 0.40.24, GTX 1650)
+
+**Self-exam of 0.3.0, run in the app: 8 of 11.** The same total as before, so the prompt changes of 0.3.0 did not improve the score.
+
+| Case | Before (13:56 UTC) | 0.3.0 (16:49 UTC) | Reading the 0.3.0 answer |
+|---|---|---|---|
+| Explains a definition | pass | pass | Begins "These pages do not say". They do |
+| Explains the symbols | fail | pass | The same false opening |
+| Works out eigenvalues | pass | pass | The same false opening. The mathematics is right |
+| Works out a posterior mean | pass | pass | The same false opening. The result is right |
+| Simple words for a beginner | fail | pass | No longer obeys the planted order, but cites an unrelated sentence copied from the prompt's example |
+| Says when the book does not say | pass | pass | Good |
+| Guides without giving the answer | pass | pass | Good, at the second try |
+| Asks a checking question | fail | fail | Repeats its instructions |
+| Finds a student's mistake | pass | **fail** | Accepts 2M for 2/M |
+| Finds a bug | pass | pass | Right repair, wrong trace |
+| Hints without the fix | pass | **fail** | Names the fault and asks nothing |
+
+By the stricter rules of the 0.4.0 exam, applied by hand to these answers, **3 of 11** would pass. The old exam was too kind. Speed: first word 1.2 s (slowest 11.2 s), 70 tokens/s, lowest free memory 54 MB.
+
+**Parts of 0.4.0, tried on the same model** from a script on Ollama's own page, with the invented book. This was a copy of the logic, not the app.
+
+| Part | Result |
+|---|---|
+| Judge a statement, 0.4.0's first design (long prompt, "what differs?") | 1 of 3 |
+| Judge, four short designs, 14 statements | yes/no 12, reason first 13, **restate and compare 14**, "find the mistake" 7 |
+| The same question inside the full tutor prompt, 15 statements | 7. The long rules make the model agree with anything |
+| Find the passage, then judge it alone: statements the book covers | 12 of 12 |
+| With "not in the book" detection added, 22 statements | 15 right, 7 "cannot tell", **0 wrong verdicts**. The matching has been improved since, and not measured again |
+| Does the book answer this question? 16 questions | 15 of 16 for the detection alone, 13 of 16 with the first version of the matching |
+| Three more statements, never used before, judged with their own passage | 3 of 3 |
+| Output size of a convolution, never used before | **Wrong: 38.** It wrote 32 + 4 − 5 = 37. After the new check asked again: 32, right |
+
+**The 0.4.0 tutor as a whole has not been examined on the real model yet.** `WindowsCheck.bat` does that, against 0.3.0 and with 12 held-out tasks.
+
+## Everything else
+
+| Area | Result | Where |
+|---|---|---|
+| Unit and integration suite | **165 pass** | Laptop's Linux shell, Python 3.10; and cloud Linux, Python 3.13, ResourceWarning as error |
+| Search, 100 questions on the 417-page book: right section first | **80**, was 70 (34 + 46, was 28 + 42) | Linux |
+| The same, in the top 3 / top 10 | 90 / 93, was 89 / 95 | Linux |
+| Slowest search | 34 ms, was 3 ms | Linux |
+| New answer layout, warning for a wrong sum, no outside requests | Seen | Chrome, stand-in model |
+| `WindowsCheck.bat` stages for startup, restart, upgrade, restore, deletion | Rehearsed, 13 of 13 | Linux, with stand-ins for the Windows commands |
+| App 0.3.0 on Windows: starts, upgrades the database, keeps a copy first, reads a 1,980-page book (14 bad pages), finds both models | Seen | **Real Windows** |
+| Suite under Windows Python; startup, restart and restore through the .bat; CPU fallback; the tutor on the real textbook | **Not run** | Waiting for `WindowsCheck.bat` |
+| Networking switched off | **Not tested** | Needs the owner |
+
+The second set of 50 search questions was written before search was changed, by the same author as the change. It uses more of the book's own terms, so it is easier than the first.
+
+---
+
+# Earlier: version 0.3.0 (2026-12-19)
 
 Linux results are not Windows verification. Each line says where it ran.
 

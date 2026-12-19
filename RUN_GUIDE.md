@@ -1,4 +1,4 @@
-# SyllabusIQ run guide (version 0.3.0)
+# SyllabusIQ run guide (version 0.4.0)
 
 **Start:** double-click `SyllabusIQ.bat` in the SyllabusIQ folder. A browser tab opens at http://127.0.0.1:8765. Close the black window to stop it.
 Python 3.10 or newer is needed. If PyMuPDF is installed (`pip install pymupdf`) books are read about ten times faster and their
@@ -21,3 +21,6 @@ Settings. Nothing is used for training without your approval, and nothing leaves
 
 **Tests (developers):** `cd app` then `python -m unittest discover -s tests -t .`. Model check: `python -m syllabusiq.aicheck`.
 Model comparison: `python -m syllabusiq.modelcompare BASE TUNED --heldout FILE`.
+
+**Check it on this laptop:** double-click `WindowsCheck.bat`. About 15 minutes. It copies your data, never changes it, and writes a report to `private/checks`.
+Do not use the AI while it runs.

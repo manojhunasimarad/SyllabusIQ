@@ -64,3 +64,14 @@
 - Tutor prompts hardened after the real-model self-exam (8 of 11): book text in `<book>` tags, citation example, "Yes, that is right / Not quite" judging, hand-trace prompt for bugs, stricter hint-leak and false-quote checks. Self-exam not yet re-run on the new code.
 - Added opt-in teaching-data layer (candidates, owner-approved examples, local export), recurring-mistake report, base-vs-tuned comparison harness, and `LOCAL_KNOWLEDGE_AND_TUNING.md` (architecture, tuning research, decision gate). No fine-tuning was done: the data does not exist yet and the 4 GB GPU cannot train the 2B.
 - Added `RUN_GUIDE.md`, `TEST_REPORT.md`, BD-15 to BD-19.
+
+## 2026-12-19 (night, second session): 0.4.0
+- Ran the self-exam of 0.3.0 in the running app on Windows: 8 of 11, no better than before. Reading the answers showed that the exam missed false "These pages do not say" openings and a citation copied from the prompt. Details: `TEST_REPORT.md`.
+- Causes: three were prompts (a sentence dictated word for word, an example that was copied, a verdict asked for before any comparison), one was missing code (code hints were never checked), and one was the exam.
+- Rebuilt how typed questions are answered: the model points to a sentence, code finds it in the book, and only then is the answer written. Statements are judged in a short prompt of their own. Code writes "Not quite." and "These pages do not say.", so they follow from what was found.
+- Added a check of plain arithmetic (`sums.py`), after the model wrote 32 + 4 - 5 = 37. A wrong sum makes it answer again once, and is pointed out if it stays.
+- Search now counts the section around a passage, and plays down index and reference pages: right section first for 80 of 100 questions, from 70. Embeddings were not added: M0's own figures show no clear gain over this, and a second model costs memory and 10 to 35 s for each switch.
+- The exam has 28 tasks, 12 of them held out. The old 11 are still scored by the old rules.
+- Added `WindowsCheck.bat`, `tools/windows_check.py` and `tools/check_book.py`. They have not run on Windows yet: opening File Explorer failed twice with a Windows error, and the owner had not started the file when this was written.
+- Found: the only book in the app is a cookbook, as the main book for Linear algebra. `mml-book.pdf` is in the project folder and has never been added. The owner's library was not changed.
+- Wrote `RESEARCH_FOUNDATION.md`: one design for the research, experiment and career parts. No code for it yet.

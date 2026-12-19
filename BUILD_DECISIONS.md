@@ -72,3 +72,14 @@ It does keep what a later experiment would need. Each time a session starts, the
 | **BD-17** | Teaching examples are opt-in, three-layered (raw conversation, candidate, approved example) and never created by the AI alone. Approval needs the owner's tick and passing checks. Passages are stored once by hash and removed with their book |
 | **BD-18** | Books are never fine-tuned into the model. Tuning is gated on 300+ approved examples, residual failures after prompt fixes, and the owner's decision on where training runs. See `LOCAL_KNOWLEDGE_AND_TUNING.md` |
 | **BD-19** | A tuned model must pass a held-out comparison with no regression and a blind preference of 60% before it is even recommended; the base model stays installed and selected |
+
+## Additions in 0.4.0 (2026-12-19)
+
+| ID | Decision |
+|---|---|
+| **BD-20** | Find first, then explain. For a typed question the model names a sentence, code looks for it in the passages, and the screen shows **the book's own sentence**, never the model's copy. This costs one to three seconds before the first word |
+| **BD-21** | Openings that state a fact ("These pages do not say.", "Yes, that is right.", "Not quite.") are written by code. A verdict needs a real sentence from the book. Without one, the tutor does not judge |
+| **BD-22** | Short prompts with one job. On this 2B model the same question scored 14 of 14 alone and 7 of 15 under the full rules |
+| **BD-23** | Plain arithmetic is checked by code. One new try, then a warning. No warning does not mean the mathematics is right |
+| **BD-24** | No embeddings for now. Revisit if section-aware search falls behind on a second real book |
+| **BD-25** | The exam keeps tasks that are not used for improving prompts. The passage matching was adjusted after seeing three of them, so write new ones before relying on the held-out score |

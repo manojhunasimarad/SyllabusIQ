@@ -1,5 +1,7 @@
 # SyllabusIQ: project handoff
 
+> **Newest, version 0.4.0:** start with [TEST_REPORT.md](TEST_REPORT.md), the last entry of [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) and [RESEARCH_FOUNDATION.md](RESEARCH_FOUNDATION.md). Next: read the report of `WindowsCheck.bat` in `private/checks`, and fix what it finds.
+
 > **Newer than this page: night of 19 December 2026.** The owner approved building the app and paused R0's manual review. Where this page says that R1 or application code is not approved, or that the next action is the projection check, it is out of date. Read [BUILD_DECISIONS.md](BUILD_DECISIONS.md) and [app/README.md](app/README.md) first. The rest is kept as the record of where R0 stopped, and its rules on privacy, honesty and Git still apply.
 
 **Read this first.** Snapshot of 19 December 2026, evening. It summarises other files and replaces none of them. If this page disagrees with a linked file, check that file's date.
