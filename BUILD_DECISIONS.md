@@ -83,3 +83,16 @@ It does keep what a later experiment would need. Each time a session starts, the
 | **BD-23** | Plain arithmetic is checked by code. One new try, then a warning. No warning does not mean the mathematics is right |
 | **BD-24** | No embeddings for now. Revisit if section-aware search falls behind on a second real book |
 | **BD-25** | The exam keeps tasks that are not used for improving prompts. The passage matching was adjusted after seeing three of them, so write new ones before relying on the held-out score |
+
+## Additions in 0.5.0 (2026-12-19)
+
+| ID | Decision |
+|---|---|
+| **BD-26** | **One action may now use the internet:** "Add this course" and "Check for updates". `app/courseworker/fetch_course.py` runs as its own process, reads five fixed files from the owner's own website, follows no redirect and sends nothing about the owner. A test fails if any other part of the app gains a way out. This changes the old rule that nothing is ever contacted |
+| **BD-27** | A course is stored as a book whose pages are lessons. Search, citations, the tutor, notes, concepts and retests then work on it without a second copy of any of them |
+| **BD-28** | A lesson keeps its page number for good, because notes and links point at it. A lesson that leaves the website keeps its notes, and is no longer searched |
+| **BD-29** | Solutions, hints, tests, quiz answers and notebooks stay on the website. The tutor cannot leak a solution that it does not have |
+| **BD-30** | SyllabusIQ still runs no code. The website already runs exercises in an isolated Python inside the browser, so the app copies the owner's code and opens the exercise there |
+| **BD-31** | Ticks on lessons and exercises are the owner's word. They order what to learn first, and are never evidence of understanding |
+| **BD-32** | Research: the nine tags of the owner's own worked example, with rules in code. The app opens catalogues in the owner's browser and contacts none itself, so institutional access works and no conflict with "local only" remains |
+| **BD-33** | The local AI criticises research notes only with questions and remarks. They are labelled, and never saved as findings |

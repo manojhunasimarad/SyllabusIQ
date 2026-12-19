@@ -75,3 +75,12 @@
 - Added `WindowsCheck.bat`, `tools/windows_check.py` and `tools/check_book.py`. They have not run on Windows yet: opening File Explorer failed twice with a Windows error, and the owner had not started the file when this was written.
 - Found: the only book in the app is a cookbook, as the main book for Linear algebra. `mml-book.pdf` is in the project folder and has never been added. The owner's library was not changed.
 - Wrote `RESEARCH_FOUNDATION.md`: one design for the research, experiment and career parts. No code for it yet.
+
+## 2026-12-19 (night, third session): 0.5.0
+- Read the source of the owner's course, LLM from Zero 5.3.0 (`manojhunasimarad.github.io`, commit 95c96c6): 58 lessons in 15 stages, 198 exercises, 75 topics with what each one needs, 28 papers. IDs are promised never to change, and lessons and exercises have their own addresses. There is no licence for the course itself. It is the owner's own, and only its lessons and exercise texts are kept here, on this laptop.
+- 58 of the 174 exercises named in lessons come from Open-Deep-ML. They are linked, not copied.
+- Added the course to the library, with a lesson screen beside the tutor, help on exercises, reading position, ticks, "what do I need before", and suggestions from the owner's own books.
+- Looked at the 27 research screenshots. They show a general method: every finding has one of nine tags, and nothing is verified until the original was opened. Built that for any field, in nine stages from idea to publication, with exports to Markdown, CSV and BibTeX.
+- Tied the two together: a project's topics show what to learn first, in order, from the course and the owner's books.
+- The critic was tried on the real 2B with three invented projects. It noticed a single run for each setting, and a cause claimed from a correlation. It did not notice a gap claimed after one search, which the rules do catch.
+- The owner asked for this before the Windows check had run, so it was built without waiting for the tutor's gate. The gate still stands for calling the tutor reliable.

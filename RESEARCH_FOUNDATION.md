@@ -1,8 +1,8 @@
 # Research foundation
 
-Design, 19 December 2026. **Nothing here is built.** Building starts when the tutor passes its gate (end of this page).
+Design, 19 December 2026. **First part built in 0.5.0,** at the owner's request, before the tutor had passed its gate. Section 7 says what exists.
 
-Based on the owner's "General-purpose research workflow engine" and message of the same day. **Not received:** the Q1 Research Mentor, Institutional Student Benefits and Career Development documents, and the screenshots. Sections 5 and 6 are a first reading of the message and will change when they arrive.
+Based on the owner's "General-purpose research workflow engine" and message of the same day. **Not received:** the Q1 Research Mentor, Institutional Student Benefits and Career Development documents. The screenshots arrived, and their nine tags are now the core of the method. Sections 5 and 6 are a first reading of the message and will change when they arrive.
 
 ## 1. Four areas, one foundation
 
@@ -36,6 +36,8 @@ A gap is a claim. A venue and a student discount are both opportunities. A missi
 7. Institutional access means the owner signs in to the library in their own browser and adds the PDF. The app stores no password, and downloads nothing from a publisher.
 
 ## 3. Conflict with an approved rule
+
+**Settled in 0.5.0 in a simpler way:** the app opens each catalogue in the owner's own browser, and writes down the words and the date. It contacts no catalogue itself. What follows is kept for later, in case typing in papers by hand becomes a burden.
 
 Today the app contacts nothing but Ollama on this laptop. Finding papers needs the internet. **Recommendation:** a separate process, off until switched on, that may contact only named catalogues, sends only the search words shown on screen, and has no access to books, notes or answers. The tutor keeps its "no outside requests" test.
 
@@ -73,14 +75,14 @@ Opportunities with eligibility, how to prove it, expiry and official page. Caree
 
 ## 7. Order of building
 
-| Step | Delivers | Done when |
+| Step | Delivers | State |
 |---|---|---|
-| R1 | Shared records, projects, idea and question stages | One real idea becomes a question, with its assumptions listed |
-| R2 | Paper library: add a PDF, DOI or BibTeX; reading questions; export to BibTeX, CSV and Markdown | Ten real papers, no invented field |
-| R3 | Catalogue search in its own process | Every record can be traced to a reply; the tutor still makes no outside request |
-| R4 | Matrix, claims, gaps, blockers | A gap shows its evidence for and against |
-| R5 | Feasibility and experiment records | A result can be repeated from its record |
-| R6 | Opportunities: venues, benefits, openings | Each shows its official page and date |
+| R1 | Projects, stages, the owner's answers, critic, what to learn first | **Built** |
+| R2 | Findings with tags and rules, BibTeX, CSV and Markdown export | **Built.** Not built: paper PDFs tied to a project with reading questions, import of BibTeX or DOI |
+| R3 | Catalogue search in its own process | Not built. Searches open in the browser instead |
+| R4 | Comparison table, gaps with evidence for and against, conflicts, blockers | **Built** |
+| R5 | Records of experiment runs: configuration, code version, data version, result | Not built. The plan stage exists |
+| R6 | Venues and costs as findings that grow old | **Built** in a simple form. Student benefits and career wait for the documents |
 
 Research indexing waits while the tutor is answering, and the tutor never searches papers unless asked.
 

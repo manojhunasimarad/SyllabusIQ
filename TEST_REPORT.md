@@ -1,4 +1,19 @@
-# Test report, version 0.4.0 (2026-12-19)
+# Test report, version 0.5.0 (2026-12-19)
+
+What 0.5.0 added. The tutor's results are below, under 0.4.0, and have not changed.
+
+| Area | Result | Where |
+|---|---|---|
+| Unit and integration suite | **185 pass** | Laptop's Linux shell, Python 3.10; cloud Linux, Python 3.13 |
+| Course, with the real content of LLM from Zero 5.3.0 read from its repository | 58 lessons, 198 exercises, 75 topics | Linux |
+| Lesson, code walk-through, exercise help, ticks, reading position after a reload, "what do I need before", a research project with a refused and an accepted source, phone width | Seen working. No request left the app | Chrome, stand-in model |
+| Critic on three invented projects | Useful points on two. Missed the main weakness of the third | **Real 2B model**, prompt only |
+| **Reading the course from the live website** | **Not tested.** The workspace used for building cannot reach it | Waiting for `WindowsCheck.bat`, stage `course` |
+| The tutor on real lessons with the real model | **Not tested** | Pending |
+
+---
+
+# Version 0.4.0
 
 Each line says where it ran. **Linux is not Windows**, and a part of the tutor tried by hand is not the tutor.
 
