@@ -24,3 +24,11 @@ Updated: 2026-12-18
 - **Not done yet:** no person has checked a pack, and no reviewer or student has taken part.
 - The current proposal is in `final_spec/`, including the multi-book design.
 - Next: the owner checks the three packs.
+
+## Update, 19 December 2026 (evening)
+
+- **SyllabusIQ is for the owner alone.** The proposal that follows from this is `final_spec/SINGLE_USER_REDESIGN.md`. It is not approved.
+- **R0 revision 3** is done, and committed locally with the owner's approval. Nothing was pushed. A backup is in `private/`.
+- **Open:** the Edge rebuild differs in text order and in SVD page count. The count of failures against revision 2 is 48 on Windows and 52 in the Linux shell.
+- **Not done:** no person has checked a pack. R0 has not started. R1 is not approved.
+- **Next:** the owner checks the projection pack with `r0/OWNER_REVIEW_GUIDE.md`.

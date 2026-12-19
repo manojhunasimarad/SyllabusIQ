@@ -3,8 +3,11 @@
 Run from the project folder:  python -X utf8 r0/tools/build_kit.py
 It uses packages and a browser that were already installed. Output goes to r0/print/, which Git ignores.
 Sheets say "DRAFT" until a person's name is in the pack's human check.
+By default it prints with Microsoft Edge on Windows. To use another installed Chromium-based browser,
+set the environment variable R0_BROWSER to its path.
 """
 import html
+import os
 import random
 import re
 import subprocess
@@ -20,7 +23,7 @@ from kit_text import CSS, FIGURES, GENERAL, REVIEW_FORM  # noqa: E402
 
 R0 = Path(__file__).resolve().parents[1]
 OUT = R0 / "print"
-EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+EDGE = os.environ.get("R0_BROWSER", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 NAMES = {"projection": "PRJ", "eigenvectors": "EIG", "svd": "SVD"}
 FACTS = {"projection": ["matrix", "orthonormal"], "eigenvectors": ["zero"], "svd": ["exists", "eigen_link"]}
 READ = {
@@ -62,6 +65,11 @@ def filled(item, variant):
 
 def answer(variant):
     return ", ".join(variant["answer"]) if "A" in variant and "lam" not in variant and "sigma" not in variant else show(variant["answer"])
+
+
+def order_note(item):
+    """Correction 7: a pair checked in any order says so wherever its answer is shown."""
+    return " (in either order)" if item.get("check") == "numbers_equal_any_order" else ""
 
 
 def lines(n):
@@ -142,6 +150,38 @@ class Pack:
                            f"<table class=g>{head}{first}</table><h3>Your turn: step {k + 1}</h3><p class=q>{fmt(ask)}</p>{lines(6)}"),
                 self.sheet("F4", "The rest of the example", f"<table class=g>{head}{rest}</table><p>Was your step the same? If not, where did it change?</p>{lines(2)}")]
 
+    def placement(self):
+        """Correction 1: the placement rule of FINAL_LEARNING_MODEL.md, section 1, for the facilitator only."""
+        rows = lambda k: ("<table class=g>" + "".join(f"<tr><td>{fmt(x)}</td><td>{ticks('yes', 'partly', 'no')}</td></tr>" for x in self.items[k]["must_establish"])
+                          + "</table><p><b>Also fine:</b> " + "; ".join(fmt(x) for x in self.items[k].get("also_valid", [])) + "</p>")
+        rule = lambda *r: "<table class=g>" + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in r) + "</table>"
+        return self.sheet("PLACE", "For the facilitator: placement. Do not hand out",
+                          "<p>Mark S1 privately against these lines. <b>Only \"yes\" counts as met.</b> \"Partly\" is not met yet.</p>"
+                          f"<h3>S1</h3>{rows('explain-1')}"
+                          + rule(("\"Don't know\", or no line met", "<b>First learning</b>: F1 onwards"),
+                                 ("Some lines met, but not all", "<b>Revision</b>: R1 onwards"),
+                                 ("Every line met", "Give <b>S1b</b>, and mark it below"))
+                          + f"<h3>S1b, only if every S1 line was met</h3>{rows('explain-4')}"
+                          + rule(("Every line met", "Note <b>solid</b>. Then the revision sheets, R1 onwards, which test deriving instead of explaining"),
+                                 ("Any line not met", "<b>Revision</b>: R1 onwards"))
+                          + "<p>S1 and S1b only choose the path. Neither they nor F6, which repeats S1, count as evidence.</p>"
+                          f"<p class=s>Path given: {ticks('first learning', 'revision', 'solid, then revision')}</p>")
+
+    def session_points(self, path):
+        """The points a path shows or practises before the retest. Used for correction 3."""
+        if path == "first learning":
+            pts = set(self.d["explanation"]["uses"]) | set(FACTS[self.name])
+            pts |= set(self.items["explain-1"]["essential"]) | set(self.items["explain-2"]["essential"])   # F7, F8 and F10
+            for step in self.d["worked_example"]["steps"]:
+                pts |= set(step.get("points", []))
+            return pts
+        return set(self.items["reason-1"]["essential"]) | set(self.items["reason-2"]["essential"])   # R2, R3 and R5
+
+    def retest_kind(self, path, key):
+        """Correction 3: retention if the session showed every point the retest needs, otherwise a new problem."""
+        missing = [e for e in self.items[key]["essential"] if e not in self.session_points(path)]
+        return ("retention", missing) if not missing else ("new-problem application", missing)
+
     def student(self):
         d, link = self.d, self.d["book_links"][0]
         checks = d["prerequisite_checks"]
@@ -150,13 +190,17 @@ class Pack:
         facts = "".join(f"<div class=card><p>{fmt(d['points'][f]['text'])}</p></div>" for f in FACTS[self.name])
         idea = "".join(f"<li>{fmt(x)}</li>" for x in d["intuition"])
         return [
+            self.placement(),
             self.attempt("S1", "explain-1", "Finding your starting point", "<p>Not knowing is useful here. It saves you time later. If you don't know, write \"don't know\".</p>"),
+            self.attempt("S1b", "explain-4", "One more question", "<p>This one is set in a less familiar situation.</p>"),
             self.sheet("F1", "Try a guess", f"<p>A guess is fine. This isn't marked.</p><p class=q>{fmt(d['prediction']['question'])}</p>{lines(8)}"),
             self.sheet("F2", "The idea", f"<h3>About your guess</h3><p>{fmt(d['prediction']['answer'])}</p><h3>The idea</h3>{FIGURES[self.name]}<p>{fmt(d['explanation']['text'])}</p><h3>Another way to see it</h3><ul>{idea}</ul>"),
             *self.example(),
             self.sheet("F5", "Worth knowing, then read", f"{facts}<h3>Read for about five minutes</h3><p class=q>{fmt(READ[self.name])}</p>"
                        f"<p>Section {link['section']}, from printed page {link['printed_page']}, on the laptop.</p><p>What did you find?</p>{lines(4)}"),
-            self.attempt("F6", "explain-1", "Close the book", "<p>Put the other sheets away. Answer from memory.</p>"),
+            # Correction 2: F6 repeats S1, so it is practice and is not counted. F9 is the first unseen question.
+            self.attempt("F6", "explain-1", "Close the book (practice)", "<p>Put the other sheets away. Answer from memory. "
+                         "You answered this question at the start, so this time it is practice. Afterwards, compare your two answers.</p>"),
             self.compare("F7", "explain-1"), self.repair("F8", "explain-1"),
             self.attempt("F9", "explain-2", "A new question"), self.compare("F10", "explain-2"),
             self.attempt("R1", "reason-1", "What do you remember?", "<p>You have studied this before. Work it out from memory.</p>"),
@@ -167,19 +211,27 @@ class Pack:
             self.sheet("P2", "One step back: answers", "".join(f"<p class=q>{n}. {fmt(c['answer'])}</p><p class=s>{ticks('I had this', 'I missed this')}</p>" for n, c in enumerate(checks, 1))
                        + f"<h3>Where would you like to go next?</h3><p class=s>{ticks('revise the earlier idea first', 'try the topic anyway')}</p>"),
             self.sheet("C1", "If there is time: a number question", f"<p class=q>{fmt(filled(compute, v))}</p><p>Use fractions, or two decimal places.</p>{lines(14)}"),
-            self.sheet("C2", "Check your number", f"<p>The answer is <b>{fmt(answer(v))}</b>. Within 0.01 is fine. If you were within 0.05, check your rounding and try once more.</p>"
+            self.sheet("C2", "Check your number", f"<p>The answer is <b>{fmt(answer(v))}</b>{order_note(compute)}. Within 0.01 is fine. If you were within 0.05, check your rounding and try once more.</p>"
                        f"<h3>One way</h3><p>{fmt(compute['method'])}</p><p>{fmt(v['solution'])}</p><p class=s>Did you use a valid method? {ticks('yes', 'no, or I guessed', 'not sure')}</p>"),
         ]
 
     def retest(self):
         intro = "<p>No notes and no book. If you don't remember, write what you can.</p>"
-        mark = lambda c, k: self.sheet(c, "For the facilitator: your own marks", "<p>Mark this <b>before</b> you look at the student's marks.</p><table class=g>"
-                                       + "".join(f"<tr><td>{fmt(x)}</td><td>{ticks('yes', 'partly', 'no')}</td></tr>" for x in self.items[k]["must_establish"])
-                                       + f"</table><p class=s>Student's code: ______ &nbsp; Lines where we agreed: ____ of ____ {ticks('needs review')}</p>")
+        def kind(path, k):
+            label, missing = self.retest_kind(path, k)
+            rows = "".join(f"<tr><td>{fmt(self.d['points'][e]['text'])}</td><td>{'not shown in the session' if e in missing else 'shown in the session'}</td></tr>"
+                           for e in self.items[k]["essential"])
+            return (f"<h3>Ideas this question needs</h3><table class=g>{rows}</table>"
+                    f"<p><b>Record this retest as: {label}.</b> Report retention and new-problem results separately, never added together.</p>")
+        mark = lambda c, k, path: self.sheet(c, "For the facilitator: your own marks", "<p>Mark this <b>before</b> you look at the student's marks.</p><table class=g>"
+                                             + "".join(f"<tr><td>{fmt(x)}</td><td>{ticks('yes', 'partly', 'no')}</td></tr>" for x in self.items[k]["must_establish"])
+                                             + f"</table><p class=s>Student's code: ______ &nbsp; Lines where we agreed: ____ of ____ {ticks('needs review')}</p>"
+                                             + kind(path, k))
         out = []
         for path, key in (("T-F", "explain-3"), ("T-R", "reason-3")):
             who = "first learning" if path == "T-F" else "revision"
-            out += [self.attempt(f"{path}1", key, "One question, a few days later", intro), self.compare(f"{path}2", key), mark(f"{path}3 ({who})", key)]
+            label = "first learning" if path == "T-F" else "revision, or solid then revision"
+            out += [self.attempt(f"{path}1", key, "One question, a few days later", intro), self.compare(f"{path}2", key), mark(f"{path}3 ({label})", key, who)]
         return out
 
     def check(self):
@@ -196,7 +248,7 @@ class Pack:
                     f"<p><b>Also valid:</b> {'; '.join(fmt(x) for x in i['also_valid'])}</p><p class=s>{box}{ticks('list rejects a valid answer')}</p></div>")
         for n, i in enumerate(comp, 9):
             ans += (f"<div class=card><p class=q>{n}. Template. {fmt(i['method'])}</p><table class=g>" + "".join(
-                f"<tr><td>{'<b>yours</b>' if k == 1 else ''}</td><td>{fmt(filled(i, v))}</td><td><b>{fmt(answer(v))}</b></td><td>{fmt(v['solution'])}</td></tr>" for k, v in enumerate(i["variants"])) + f"</table><p class=s>{box}</p></div>")
+                f"<tr><td>{'<b>yours</b>' if k == 1 else ''}</td><td>{fmt(filled(i, v))}</td><td><b>{fmt(answer(v))}</b>{order_note(i)}</td><td>{fmt(v['solution'])}</td></tr>" for k, v in enumerate(i["variants"])) + f"</table><p class=s>{box}</p></div>")
         ex = "".join(f"<li>{fmt(s['do'])} <i>{fmt(s['why'])}</i></li>" for s in d["worked_example"]["steps"])
         book = "".join(f"<tr><td>{fmt(x)}</td><td>{ticks('agrees', 'differs', 'not in the book')}</td></tr>" for x in d["verification"]["textbook"]["to_confirm"])
         pre = "".join(f"<p>{fmt(c['question'])} <b>{fmt(c['answer'])}</b></p>" for c in d["prerequisite_checks"])
@@ -236,7 +288,7 @@ def reviewer(packs):
     for n, (p, i, v) in enumerate(review_choice(packs), 1):
         text = filled(i, v) if v else i["question"]
         ask.append(page(f"REV-{n}", f"Question {n} of 10", f"<p class=q>{fmt(text)}</p>{lines(17)}<p class=s>Was the question clear? {ticks('yes', 'no')} &nbsp; Minutes: ____</p><p>If it was unclear, why?</p>{lines(2)}"))
-        sol = (f"<p><b>{fmt(answer(v))}</b></p><p>{fmt(v['solution'])}</p>" if v else
+        sol = (f"<p><b>{fmt(answer(v))}</b>{order_note(i)}</p><p>{fmt(v['solution'])}</p>" if v else
                f"<p><b>Must show:</b> {'; '.join(fmt(x) for x in i['must_establish'])}</p>{ol(i['model_solution'])}<p><b>Also valid:</b> {'; '.join(fmt(x) for x in i['also_valid'])}</p>")
         key.append(page(f"KEY-{n}", f"Question {n}", f"<p class=q>{fmt(text)}</p>{sol}<table class=g><tr><td>Do the two answers agree?</td><td>{ticks('yes', 'no')}</td></tr>"
                         f"<tr><td>If not, who is right?</td><td>{ticks('reviewer', 'pack', 'both')}</td></tr><tr><td>Would the list reject a valid answer?</td><td>{ticks('yes', 'no')}</td></tr>"

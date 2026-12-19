@@ -29,3 +29,22 @@
 - Added a checker for the packs, and a builder for printable sheets. Both are document tools, not application code. Nothing was installed.
 - The checks passed. A fault in the sheet builder had let old PDFs pass for new ones. It was found by looking at the pages, and fixed.
 - Designed the library so that progress belongs to concepts, and not to books.
+
+## 2026-12-19: R0 revision 3 corrections
+
+- Checked the R0 materials in a separate session: `r0/INDEPENDENT_CHECK.md`. The owner approved its seven corrections.
+- Applied them as revision 3. Placement now follows the learning model; a repeated question is no longer counted; retention retests are reported apart from new-problem retests; two duplicate SVD variants were replaced; one SVD fact was reworded; i and -i are accepted; eigenvalue pairs are accepted in either order. Details: `r0/CHANGELOG_REVISION_3.md`.
+- Added `r0/tools/test_revision3.py`, a document test. Nothing was installed, no application code was written, and nothing was committed.
+- The original checker passed 82 checks with 0 failures, then stopped at its book-overlap step because PyMuPDF is missing in the Linux shell; the overlap rule run with pdftotext found 0 shared 8-word runs. The new tests pass on revision 3 and fail 52 times on revision 2. Details: `r0/REVISION_3_VALIDATION_REPORT.md`.
+- The revision 2 sheets were moved to `r0/print/revision2_baseline/`.
+- Not done: any person's check of the packs; rebuilding the sheets with Edge on Windows.
+
+## 2026-12-19, evening: state verified, and single-user redesign
+
+- The owner reported a later Windows session: original checker 85 passed and completed; revision 3 tests 207 passed, 1 skipped; one failure when rebuilding with Edge; 48 failures against revision 2. These replace the figures in the entry above.
+- Ran both test programs again in the laptop's Linux shell: 82 passed before the missing PyMuPDF stopped the original checker; 207 passed and 1 skipped; 52 failures against revision 2. The difference between 48 and 52 is not explained. Details: `r0/REVISION_3_VALIDATION_REPORT.md`, section 8.
+- Backed up revision 3 to `private/`, which Git ignores. All 33 files matched their checksums after unpacking, and the patch applies to `283dfbe`.
+- The owner decided that SyllabusIQ is for their use alone. Wrote `final_spec/SINGLE_USER_REDESIGN.md` as a proposal, and aligned nine documents in `final_spec/`. The R0 section of the validation plan, the R0 checklist, `DECISIONS.md` and `ROADMAP.md` were not changed.
+- Brought `PROJECT_HANDOFF.md` up to revision 3.
+- No pack, sheet, tool or test was changed. Nothing was installed or pushed.
+- The owner then approved two local commits: revision 3 with the project notes, and the single-user proposal. The proposal itself is not approved.

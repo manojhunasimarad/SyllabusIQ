@@ -40,13 +40,31 @@ How many students, without prompting, mentioned each part?
 |---|---|---|---|
 | not recorded | not recorded | not recorded | not recorded |
 
+### First session: unseen questions only
+
+Count only questions the student had not seen before: F9 for first learning, R1 and R4 for revision. S1 and S1b only chose the path, and F6 repeats S1, so none of them is counted here.
+
+| Student | Path | Unseen questions: lines met (your marks) | Out of |
+|---|---|---|---|
+| S1 | not recorded | | |
+
 ### Retest, two or three days later
+
+Sheet 3 of each retest says whether the session showed every idea the question needs. Record the two kinds in separate tables, and never add them together.
+
+**Retention** (the session showed every idea the retest needs):
 
 | Student | Path | Lines met (your marks) | Lines agreed | Studied in between? |
 |---|---|---|---|---|
 | S1 | not recorded | | | |
 
-**There is no comparison group. This table cannot show that the method improves learning.**
+**New-problem application** (the retest needs an idea the session did not show):
+
+| Student | Path | Lines met (your marks) | Lines agreed | Studied in between? |
+|---|---|---|---|---|
+| S1 | not recorded | | | |
+
+**There is no comparison group. These tables cannot show that the method improves learning.**
 
 ### Marks
 

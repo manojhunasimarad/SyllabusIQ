@@ -1,6 +1,11 @@
 # DRAFT. NOT VERIFIED BY A PERSON. Do not study from it or show it to a student yet.
+# Revision 3, 19 December 2026. Corrections approved by the owner; see r0/CHANGELOG_REVISION_3.md.
+#   - eigenvectors-explain-4 also accepts the complex eigenvalues i and -i (correction 6).
+#   - eigenvectors-compute-values accepts the two eigenvalues in either order (correction 7).
+#   No point, answer or ID changed. Revision 2 was never issued for this pack: the number
+#   matches the R0 materials revision 3. The previous version, revision 1, is in Git commit 283dfbe.
 id: eigenvectors
-revision: 1
+revision: 3
 title: Eigenvalues and eigenvectors
 status: draft
 
@@ -173,7 +178,9 @@ items:
     model_solution: >
       Turning by 90 degrees moves every nonzero vector off its own line, so there are no real eigenvectors or eigenvalues.
       Turning by 180 degrees sends each v to -v. This is on the same line, so every nonzero vector is an eigenvector, with eigenvalue -1.
-    also_valid: ["Writing down the two matrices and checking them"]
+    also_valid:
+      - "Writing down the two matrices and checking them"
+      - "Saying that the 90 degree turn has the complex eigenvalues i and -i, and therefore no real eigenvalues or eigenvectors"
 
   - id: eigenvectors-reason-1
     skill: reason
@@ -247,9 +254,9 @@ items:
   - id: eigenvectors-compute-values
     skill: compute
     familiarity: same
-    template: "Find both eigenvalues of A = {A}. Write the smaller one first."
+    template: "Find both eigenvalues of A = {A}."
     essential: [characteristic]
-    check: numbers_equal
+    check: numbers_equal_any_order   # the two numbers may come in either order; answers are stored smaller first
     tolerance: 0.01
     method: "Solve det(A - lambda I) = 0. For [[a, b], [c, d]] this is lambda^2 - (a + d) lambda + (a d - b c) = 0."
     variants:

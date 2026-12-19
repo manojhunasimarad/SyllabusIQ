@@ -1,6 +1,6 @@
 # Running R0
 
-**Status, 18 December 2026: prepared, not started.** No person has checked a pack. No reviewer or student has taken part. There are no results.
+**Status, 19 December 2026: revision 3 prepared, not started.** No person has checked a pack. No reviewer or student has taken part. There are no results. Revision 3 applies the seven corrections you approved: see [CHANGELOG_REVISION_3.md](CHANGELOG_REVISION_3.md).
 
 The rules are in [the checklist](../final_spec/FINAL_R0_CHECKLIST.md). This page gives the order, and which file to use.
 
@@ -8,7 +8,7 @@ The rules are in [the checklist](../final_spec/FINAL_R0_CHECKLIST.md). This page
 
 | Step | Do this | Use | Time | Tell Claude |
 |---|---|---|---|---|
-| **1** | Check the projection pack | `print/check_projection.pdf` | 1.5 to 2 h | Errors, and minutes spent |
+| **1** | Check the projection pack | `print/check_projection.pdf`, following [OWNER_REVIEW_GUIDE.md](OWNER_REVIEW_GUIDE.md) | 1.5 to 2 h | Errors, and minutes spent |
 | **2** | Check the other two, eigenvectors first | `print/check_eigenvectors.pdf`, `print/check_svd.pdf` | 3 to 4 h | Errors, and minutes spent |
 | | *Claude corrects the packs. You confirm the corrections, and your name goes in each pack* | | | |
 | **3** | Give the reviewer the worksheet, without answers | `print/reviewer_worksheet.pdf` | Their hour | Nothing yet |
@@ -38,8 +38,12 @@ Steps 1 and 3 can overlap only if the reviewer's questions come from packs you h
 | `R0_recording_sheet.xlsx` | Times, errors and results |
 | [PACK_QA_REPORT.md](PACK_QA_REPORT.md) | What was checked by program, and what was not |
 | [R0_RESULTS_TEMPLATE.md](R0_RESULTS_TEMPLATE.md) | The empty report |
+| [OWNER_REVIEW_GUIDE.md](OWNER_REVIEW_GUIDE.md) | Step 1, the projection check, in detail |
+| [CHANGELOG_REVISION_3.md](CHANGELOG_REVISION_3.md) | What revision 3 changed, and why |
+| [REVISION_3_VALIDATION_REPORT.md](REVISION_3_VALIDATION_REPORT.md) | The tests of revision 3, with their output |
+| `print/revision2_baseline/` | The sheets before revision 3, kept for comparison. Do not print these |
 
-PDFs are not stored in Git. `tools/build_kit.py` makes them again.
+PDFs are not stored in Git. `tools/build_kit.py` makes them again. On Windows it prints with Edge; elsewhere, set `R0_BROWSER` to an installed Chromium-based browser.
 
 ## Privacy
 

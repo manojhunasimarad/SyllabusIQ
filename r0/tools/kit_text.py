@@ -94,9 +94,10 @@ GENERAL = {
         ("GUIDE-2", "Facilitator guide: the session, about 60 minutes",
          T3(("<b>Time</b>", "<b>What you do</b>"),
             ("0 to 5", "Go through the information sheet. Get consent. Ask them to say what they are thinking as they work."),
-            ("5 to 10", "Give <b>S1</b>. Take it back without comment, and mark it privately against the list on sheet F7."),
-            ("", "<b>If any line is \"no\":</b> first learning. <b>If every line is \"yes\" or \"partly\":</b> revision. Do not ask which they would prefer."),
-            ("10 to 40", "<b>First learning:</b> F1, F2, F3, F4, F5, F6, F7. If a line was \"no\" or \"partly\", F8. Then F9 and F10.<br><b>Revision:</b> R1, R2. If a line was \"no\" or \"partly\", R3. Then R4 and R5."),
+            ("5 to 10", "Give <b>S1</b>. Take it back without comment, and mark it privately on sheet <b>PLACE</b>, the first page of the student set. Only \"yes\" counts as met."),
+            ("", "<b>\"Don't know\", or no line met:</b> first learning. <b>Some lines met:</b> revision. <b>Every line met:</b> give <b>S1b</b> and mark it on PLACE. If every S1b line is met, note \"solid\" and use the revision sheets. Otherwise, revision. Do not ask which they would prefer."),
+            ("10 to 40", "<b>First learning:</b> F1, F2, F3, F4, F5, F6, F7. If a line was \"no\" or \"partly\", F8. Then F9 and F10.<br><b>Revision, or solid then revision:</b> R1, R2. If a line was \"no\" or \"partly\", R3. Then R4 and R5."),
+            ("", "<b>Count only questions the student has not seen before:</b> F9, or R1 and R4, and later the retest. S1 and S1b only choose the path. F6 repeats S1, so it is practice and is not counted."),
             ("", "Stop at 40 minutes, wherever they are, and note the last sheet. If they finish early, use C1 and C2."),
             ("40 to 50", "Marks comparison. Follow the sheet called \"Marks: for you\"."),
             ("50 to 60", "Show sheet \"What happens next\", then ask the closing questions. Agree a time for the short visit two or three days later.")) +
@@ -110,9 +111,9 @@ GENERAL = {
          "<h3>Say</h3><ul><li>\"I'm testing the sheets, not you.\"</li><li>\"What are you looking at now?\"</li><li>\"What did you expect to happen?\"</li></ul>"
          "<h3>Do not</h3><ul><li>Explain the mathematics, unless the rules above say so.</li><li>Defend the design, or say what you hope to find.</li><li>Nod or frown at an answer.</li><li>Change the order of the sheets between students. If you must, write down why.</li></ul>"
          "<h3>The retest, two or three days later, about 15 minutes</h3><ol><li>Invite them once. Do not chase. Coming back is one of the things you are measuring.</li>"
-         "<li>First learning gets <b>T-F1</b>, and revision gets <b>T-R1</b>. No notes, no help.</li><li>Give sheet 2, and let them mark their answer.</li>"
+         "<li>First learning gets <b>T-F1</b>. Revision, and solid then revision, get <b>T-R1</b>. No notes, no help.</li><li>Give sheet 2, and let them mark their answer.</li>"
          "<li>Before looking at their marks, fill in sheet 3 yourself. Then compare.</li><li>Ask, \"Without looking, can you tell me how this way of studying works?\"</li></ol>"
-         "<p>The retest question has not been shown before. It uses only ideas that the student has already met. Results from three to five people, with nothing to compare them with, cannot show that the method improves learning.</p>"
+         "<p>The retest question has not been shown before. Sheet 3 lists the ideas it needs, and says whether the session showed them. <b>If it did, record the result as retention. If not, record it as new-problem application.</b> Report the two separately, and never add them together. Results from three to five people, with nothing to compare them with, cannot show that the method improves learning.</p>"
          "<h3>Straight after each session</h3><ul><li>Finish your notes within 15 minutes, while you remember.</li><li>Write what happened first. Keep what you think it means separate.</li><li>Copy the numbers into the spreadsheet.</li><li>Put the sheets away. They carry a code and no name.</li></ul>", ""),
     ]),
     "2_student_information_and_consent": ("Student information and consent", [
@@ -132,10 +133,10 @@ GENERAL = {
     ]),
     "3_session_observation": ("Observation sheets", [
         ("OBS-1", "Session observation",
-         "<p>Student code: ______ &nbsp; Date: ____________ &nbsp; Topic: ________________</p><p>Studied it before? " + tick("no", "a little", "yes") + " &nbsp; Path given: " + tick("first learning", "revision") + "</p>"
+         "<p>Student code: ______ &nbsp; Date: ____________ &nbsp; Topic: ________________</p><p>Studied it before? " + tick("no", "a little", "yes") + "</p><p>Path given: " + tick("first learning", "revision", "solid, then revision") + "</p>"
          "<p>Start: ________ &nbsp; Finish: ________ &nbsp; Last sheet reached: ________</p>"
          "<table class=g><tr><th>Sheet</th><th>Min.</th><th>What happened (what they did or said)</th><th>Helped?</th></tr>" + "<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>" * 12 + "</table>"
-         "<h3>Counts</h3>" + T3(("Finished the path without help?", tick("yes", "no")), ("Times I helped", ""), ("First question: lines met", "____ of ____"), ("New question: lines met", "____ of ____"), ("Used \"my answer is also right\"", tick("yes", "no")), ("Lines where I would have marked differently", "____ of ____"), ("Needed \"one step back\"", tick("yes", "no"))), ""),
+         "<h3>Counts</h3>" + T3(("Finished the path without help?", tick("yes", "no")), ("Times I helped", ""), ("Placement S1: lines met (chooses the path only)", "____ of ____"), ("S1b, if given: lines met (chooses the path only)", "____ of ____"), ("Unseen questions, F9, or R1 and R4: lines met (these count)", "____ of ____"), ("Used \"my answer is also right\"", tick("yes", "no")), ("Lines where I would have marked differently", "____ of ____"), ("Needed \"one step back\"", tick("yes", "no"))), ""),
         ("OBS-2", "Closing questions",
          "<p>Ask these in order. Write their words, not your opinion of them.</p>"
          "<p class=q>1. What was confusing?</p>" + blank(3) + "<p class=q>2. What felt like a waste of time?</p>" + blank(3) +
@@ -146,7 +147,7 @@ GENERAL = {
          "<h3>My interpretation (keep it separate from what happened)</h3>" + blank(3), ""),
         ("OBS-3", "Second visit",
          "<p>Student code: ______ &nbsp; Invited on: ____________ &nbsp; Came? " + tick("yes", "no") + " &nbsp; Days since the session: ____</p>"
-         + T3(("Lines met, marked by the student", "____ of ____"), ("Lines met, marked by me", "____ of ____"), ("Lines where we agreed", "____ of ____"), ("Minutes", ""), ("Had they studied the topic in between?", tick("yes", "no"))) +
+         + T3(("Retest type, from sheet 3", tick("retention", "new-problem application")), ("Lines met, marked by the student", "____ of ____"), ("Lines met, marked by me", "____ of ____"), ("Lines where we agreed", "____ of ____"), ("Minutes", ""), ("Had they studied the topic in between?", tick("yes", "no"))) +
          "<p class=q>\"Without looking, how does this way of studying work?\"</p>" + blank(3) + "<p class=q>\"Has your view of it changed?\"</p>" + blank(3), ""),
     ]),
     "4_marks_comparison": ("Marks comparison", [
