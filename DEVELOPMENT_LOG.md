@@ -59,3 +59,8 @@
 - Real textbook, in a throwaway folder: 417 pages and 104 sections read in 2 seconds, and the three packs' page suggestions matched sections 3.8, 4.2 and 4.5.
 - With 4,000 made-up answers and 150 concepts, the slowest screen took under 0.2 seconds in the cloud workspace. The server used about 27 MB of memory.
 - **Not done:** running under Windows Python, a session with networking off on Windows, a hostile PDF, and any use by the owner.
+
+## 2026-12-19 (late): 0.3.0
+- Tutor prompts hardened after the real-model self-exam (8 of 11): book text in `<book>` tags, citation example, "Yes, that is right / Not quite" judging, hand-trace prompt for bugs, stricter hint-leak and false-quote checks. Self-exam not yet re-run on the new code.
+- Added opt-in teaching-data layer (candidates, owner-approved examples, local export), recurring-mistake report, base-vs-tuned comparison harness, and `LOCAL_KNOWLEDGE_AND_TUNING.md` (architecture, tuning research, decision gate). No fine-tuning was done: the data does not exist yet and the 4 GB GPU cannot train the 2B.
+- Added `RUN_GUIDE.md`, `TEST_REPORT.md`, BD-15 to BD-19.

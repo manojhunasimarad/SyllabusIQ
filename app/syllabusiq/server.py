@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import __version__, aicheck, library
+from . import __version__, aicheck, library, teachdata
 from .content import BadContent
 from .engine import SKILLS
 from .library import Refused
@@ -401,6 +401,51 @@ def _(a, d, n):
 @route("POST", "/api/messages/{n}/rate")
 def _(a, d, n):
     a.tutor.rate(int(n), d.choice("rating", ("clear", "unclear", "wrong")))
+
+
+@route("POST", "/api/messages/{n}/keep")
+def _(a, d, n):
+    kind = d.choice("kind", teachdata.KINDS, needed=False)
+    return {"candidate": a.teaching.nominate(int(n), kind)}
+
+
+@route("GET", "/api/teaching")
+def _(a, q):
+    return a.teaching.status() | {"patterns": a.teaching.patterns()}
+
+
+@route("POST", "/api/teaching/capture")
+def _(a, d):
+    a.teaching.set_capture(d.flag("on"))
+
+
+@route("GET", "/api/teaching/candidates")
+def _(a, q):
+    return {"candidates": a.teaching.candidates(), "examples": a.teaching.examples()}
+
+
+@route("POST", "/api/teaching/candidates/{n}")
+def _(a, d, n):
+    verdict = d.choice("verdict", ("approve", "reject"))
+    answer = d.text("answer", 3600, needed=False) if "answer" in d.data else None
+    return {"example": a.teaching.decide(int(n), verdict, answer, d.text("note", 500, needed=False), d.flag("read_and_correct"))}
+
+
+@route("DELETE", "/api/teaching/examples/{n}")
+def _(a, d, n):
+    a.teaching.withdraw(int(n))
+
+
+@route("POST", "/api/teaching/export")
+def _(a, d):
+    return a.teaching.export()
+
+
+@route("POST", "/api/teaching/forget")
+def _(a, d):
+    if d.text("word", 20) != "FORGET":
+        raise Refused("Type FORGET to confirm.")
+    a.teaching.forget_all()
 
 
 STREAMS = {}

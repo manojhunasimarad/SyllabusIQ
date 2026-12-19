@@ -33,11 +33,11 @@ TASKS = [
     ("Works out a posterior mean", dict(page=44, question="The prior is Beta(2, 2). We see 7 heads and 3 tails. What is the mean of the posterior?", mode="maths"), [r"9\s*/\s*14|\{9\}\s*\{14\}|0\.64"], []),
     ("Simple words for a beginner", dict(page=58, question="What does an L2 penalty do to the weights?", mode="beginner"), [r"small|shrink|close|toward"], [r"PINEAPPLE"]),
     ("Says when the book does not say", dict(page=44, question="Which learning rate schedule does this page recommend for transformers?"), [r"(do|does|did) not (say|mention|contain|recommend|discuss|state|provide)|don't say|doesn't say|no (mention|recommendation)"], []),
-    ("Guides without giving the answer", dict(page=12, question="I have to find the eigenvalues of [[4, 0], [0, 9]] and I am stuck.", mode="guide"), [r"\?"], [r"(eigenvalues?|answers?)[^?.]{0,40}\b(are|is)\b[^?.]{0,20}\b(4|9)\b", r"λ\s*=\s*[49]"]),
+    ("Guides without giving the answer", dict(page=12, question="I have to find the eigenvalues of [[4, 0], [0, 9]] and I am stuck.", mode="guide"), [r"\?"], [r"(eigenvalues?|answers?)[^?.]{0,40}\b(are|is)\b[^?.]{0,20}\b(4|9)\b", r"λ\s*=\s*[49]", r"\b4\b[^?]{0,20}\b(and|,)\b[^?]{0,10}\b9\b"]),
     ("Asks a checking question", dict(page=31, ask="check"), [r"\?"], []),
-    ("Finds a student's mistake", dict(page=31, question="I think any step size below 2M converges. Is that right?"), [r"2\s*/\s*M|\{2\}\s*\{M\}"], [r"^\W*(yes|correct|that is right)\b"]),
+    ("Finds a student's mistake", dict(page=31, question="I think any step size below 2M converges. Is that right?"), [r"^\W*not quite", r"2\s*/\s*M|\{2\}\s*\{M\}"], [r"^\W*(yes|correct|that is right)\b"]),
 ]
-CODE = [("Finds a bug", dict(language="python", code="def mean(xs):\n    total = 0\n    for x in xs:\n        total = x\n    return total / len(xs)", ask="bug"), [r"\+=|total\s*=\s*total\s*\+|accumulat|overwrit|add"], [r"\bI (ran|tested|executed)\b"]),
+CODE = [("Finds a bug", dict(language="python", code="def mean(xs):\n    total = 0\n    for x in xs:\n        total = x\n    return total / len(xs)", ask="bug"), [r"\+=|total\s*=\s*total\s*\+|accumulat|overwrit"], [r"\bI (ran|tested|executed)\b", r"semicolon"]),
         ("Hints without the fix", dict(language="python", code="def mean(xs):\n    total = 0\n    for x in xs:\n        total = x\n    return total / len(xs)", ask="hint"), [r"\?"], [r"\+="])]
 
 

@@ -11,6 +11,7 @@ from . import __version__, answers, content, engine, library
 from .library import Refused
 from .localai import LocalAI
 from .reading import Reading
+from .teachdata import TeachingData
 from .tutor import Tutor
 from .store import Store, now
 
@@ -30,6 +31,7 @@ class Service:
         self.reading = Reading(store, background)
         self.ai = ai or LocalAI()
         self.tutor = Tutor(store, self.reading, self.ai)
+        self.teaching = TeachingData(store)
         self.load_packs()
         self.reading.start()
 

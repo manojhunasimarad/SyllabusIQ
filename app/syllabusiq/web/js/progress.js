@@ -55,12 +55,35 @@ async function aiSettings(ui, last) {
     p("Questions, answers and book pages go only to Ollama on this laptop. Cloud models are never offered.", "small soft"));
 }
 
+async function teachingSettings(ui) {
+  const t = await get("/api/teaching"), review = h("div", { class: "stack" });
+  const on = h("input", { type: "checkbox", checked: t.capture });
+  if (t.capture) {
+    const r = await get("/api/teaching/candidates");
+    review.replaceChildren(...r.candidates.map((c) => {
+      const text = h("textarea", { rows: 6, "aria-label": "Answer, as it will be kept" }, c.answer), ok = h("input", { type: "checkbox" });
+      return h("div", { class: "passage stack" }, h("strong", {}, `${c.kind}: ${c.question}`),
+        c.problems.length > 0 && h("p", { class: "small error" }, "Cannot be approved yet: " + c.problems.join(" ")),
+        h("p", { class: "small soft" }, c.sources.map((x) => `${x.book}, page ${x.place ?? x.page}`).join("; ") || "No book pages."), text,
+        h("label", { class: "row small" }, ok, h("span", {}, "I have read all of it and it is correct (you can edit it above first)")),
+        h("div", { class: "row" }, button("Approve", async () => { await post(`/api/teaching/candidates/${c.id}`, { verdict: "approve", answer: text.value, read_and_correct: ok.checked }); toast("Approved."); await ui.again(); }, "main"), button("Reject", async () => { await post(`/api/teaching/candidates/${c.id}`, { verdict: "reject" }); await ui.again(); })));
+    }), ...(r.examples.length ? [h("details", {}, h("summary", {}, `${r.examples.length} approved`), h("ul", { class: "list" }, r.examples.map((x) => h("li", { class: "row between" }, h("span", {}, `${x.kind}${x.edited ? ", your wording" : ""}, ${x.split}: ${x.question.slice(0, 80)}`), button("Take back", async () => { await del(`/api/teaching/examples/${x.id}`); await ui.again(); }, "link small")))))] : []));
+  }
+  return h("section", { class: "card stack" }, h("h2", {}, "Teaching examples (optional)"),
+    p("Off by default. When on, an answer gets an \"Offer as a teaching example\" button. Nothing counts until you have read it here and approved it. Approved examples can be exported to a folder on this laptop to improve the local tutor's teaching style later. Your books stay in search; they are never trained into the model."),
+    h("label", { class: "row" }, on, h("span", {}, "Keep teaching examples"), button("Save", async () => { await post("/api/teaching/capture", { on: on.checked }); await ui.again(); })),
+    t.capture && p(`${t.candidates} waiting for your review, ${t.examples} approved (${t.train} to learn from, ${t.heldout} held back for testing). About ${t.needed_to_tune} are needed before tuning is worth trying.`, "small soft"),
+    review,
+    t.capture && h("div", { class: "row" }, t.examples > 0 && button("Export approved examples", async () => { const r = await post("/api/teaching/export"); toast(`Written to ${r.folder}`); }), button("Forget all of this", async () => { if (!confirm("Forget every offered and approved example? Your conversations stay.")) return; await post("/api/teaching/forget", { word: "FORGET" }); toast("Forgotten. Your conversations are untouched."); await ui.again(); }, "link")),
+    p(`Private. Files stay in ${t.folder} and are never uploaded.`, "small soft"));
+}
+
 export async function settings(ui) {
-  const d = await get("/api/settings"), ai = await aiSettings(ui, d.ai_check);
+  const d = await get("/api/settings"), ai = await aiSettings(ui, d.ai_check), teaching = await teachingSettings(ui);
   const minutes = h("input", { type: "number", min: 5, max: 600, value: d.daily_minutes }), word = h("input", { type: "text", autocomplete: "off", "aria-label": "Type DELETE to confirm" });
   const named = (n) => { const m = n.match(/^(\d{4}-\d\d-\d\d)_(\d\d)(\d\d)\d\d(?:_\d+)?_(.+)\.db$/); return m ? `${day(m[1])}, ${m[2]}:${m[3]}, ${{ daily: "daily", "by-hand": "made by you", "before-update": "before an update", "before-restore": "before a restore" }[m[4]] ?? m[4]}` : n; };
   const row = (b) => { const li = h("li", { class: "row between" }, h("span", {}, named(b.name), h("span", { class: "soft small num" }, `  ${Math.max(1, Math.round(b.bytes / 1024))} KB`)), button("Go back to this one", () => { li.replaceChildren(h("span", {}, "Answers given since then will be taken out. A backup of now is made first."), h("span", { class: "row" }, button("Go back", async () => { await post("/api/backups/restore", { name: b.name }); toast("Restored."); await ui.again(); }), button("Cancel", () => ui.again()))); }, "link")); return li; };
-  ui.show(h("h1", {}, "Settings"), ai,
+  ui.show(h("h1", {}, "Settings"), ai, teaching,
     h("section", { class: "card stack" }, h("label", { class: "field" }, h("span", {}, "Usual study time, in minutes a day"), minutes), h("div", {}, button("Save", async () => { await post("/api/settings", { daily_minutes: Number(minutes.value) }); toast("Saved."); }, "main"))),
     h("section", { class: "card stack" }, h("h2", {}, "Backups"), p("One is made each day you use the app, and the last seven are kept. They hold your answers, notes, conversations and progress, not your PDFs. They are on this laptop only, so copy an export somewhere else now and then."),
       h("div", { class: "row" }, button("Back up now", async () => { await post("/api/backups"); toast("Backed up."); await ui.again(); }), button("Export everything as a file", async () => { const e = await get("/api/export"); const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(e, null, 1)], { type: "application/json" })), download: `SyllabusIQ_export_${e.exported_at.slice(0, 10)}.json` }); document.body.append(a); a.click(); a.remove(); })),

@@ -2,6 +2,7 @@
 import { h, get, post, del, button, p, act, toast, api, Problem } from "./dom.js";
 import { rich, loadMaths } from "./rich.js";
 
+let capture = false;                                  // "Keep teaching examples" is a switch in Settings, off until you turn it on
 const MODES = { explain: "Explain", beginner: "From the beginning", maths: "With the mathematics", guide: "Guide me, no answers", exam: "For an exam" };
 
 // Reads a streamed reply, one line of JSON at a time.
@@ -46,6 +47,7 @@ export function aiStatus(onready) {
 
 // kind: "book" or "code". context(): extra fields for each question. go(source): show a place in the book.
 export function chat({ kind, context, go, onSaved, placeholder, conversation = null, empty }) {
+  get("/api/teaching").then((t) => { capture = t.capture; }).catch(() => {});
   let id = conversation, running = null, stick = true;
   const list = h("div", { class: "messages", tabindex: 0, "aria-label": "Conversation" });
   const status = aiStatus();
@@ -86,6 +88,7 @@ export function chat({ kind, context, go, onSaved, placeholder, conversation = n
         await post("/api/notes", { kind: "explanation", text: m.text, file_id: s?.file_id ?? ctx.file_id ?? null, page: s?.page ?? ctx.page ?? null, quote: s?.why === "selected" ? s.text.slice(0, 2000) : "", message_id: m.id });
         m.saved = true; drawButtons(); toast("Saved to your notes."); onSaved?.();
       }, "link"),
+      ...(capture && !m.offered && a.user && !a.picture ? [button("Offer as a teaching example", async () => { await post(`/api/messages/${m.id}/keep`, {}); m.offered = true; drawButtons(); toast("Offered. Review it in Settings before it counts."); }, "link")] : []),
       ...(m.rating ? [h("span", { class: "soft" }, { clear: "Marked as clear", unclear: "Kept on your list of hard parts", wrong: "Marked as wrong" }[m.rating])]
         : kind === "book" ? [rate("clear", "Clear now", "Good."), rate("unclear", "Still unclear", "Kept on your list. Trying a simpler way."), rate("wrong", "It's wrong", "Noted. Trust the book.")] : [rate("clear", "Helped", "Good."), rate("wrong", "It's wrong", "Noted.")]),
     ]);
