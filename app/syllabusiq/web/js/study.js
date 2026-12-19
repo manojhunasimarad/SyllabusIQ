@@ -101,7 +101,7 @@ function marking(ui, a) {
       a.not_enough && h("p", { class: "reading" }, "Not enough: ", maths(a.not_enough))),
     why,
     !a.numeric && h("label", { class: "tick" }, h("input", { type: "checkbox", id: "also" }), h("span", {}, "I think my answer is also right, though it does not match ", h("span", { class: "soft" }, "(waits for your review)"))),
-    a.needs_check && h("fieldset", { class: "warn" }, h("legend", {}, "Is this question sound?"), p(a.origin === "pack" ? "AI wrote it, and no person has checked it yet. You are the first. Use your book if you doubt it." : "It was pasted in and nobody has checked it yet.", "small"), h("div", {}, choices("sound", SOUND))),
+    a.needs_check && h("fieldset", { class: "warn" }, h("legend", {}, "Is this question sound?"), p(a.origin === "pack" ? "AI wrote it, and no person has checked it yet. You are the first. Use your book if you doubt it." : a.written_by ? `It was written by ${a.written_by}, which makes mistakes. Compare it with your book.` : "It was pasted in and nobody has checked it yet.", "small"), h("div", {}, choices("sound", SOUND))),
     h("fieldset", {}, h("legend", {}, "How did it feel? (optional)"), choices("felt", { easy: "Too easy", right: "About right", hard: "Too hard" })),
     problem, h("div", { class: "row" }, h("button", { class: "main" }, "Save")));
   ui.show(p(`${a.title} · ${SKILL[a.skill]}`, "soft"), h("section", { class: "card stack fresh" }, h("h1", { class: "question" }, maths(a.question)), form));

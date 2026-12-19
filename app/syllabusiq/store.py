@@ -108,6 +108,9 @@ class Store:
         try:
             self.db.backup(copy)
             copy.execute("PRAGMA journal_mode = DELETE")
+            if copy.execute("SELECT 1 FROM sqlite_master WHERE name = 'pages'").fetchone():
+                # Page text can be read from the PDFs again, so seven backups need not hold seven copies of your books.
+                copy.executescript("DELETE FROM pieces; DELETE FROM pages; UPDATE file_text SET status = 'waiting', pages_done = 0, pages_bad = 0; VACUUM;")
         finally:
             copy.close()
         self._verify(part)

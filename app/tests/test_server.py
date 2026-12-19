@@ -123,9 +123,16 @@ class Http(AppCase):
         r, _ = self.ask("GET", "/")
         self.assertIn("default-src 'none'", r.getheader("Content-Security-Policy"))
         for f in Path(WEB).rglob("*"):
-            if f.is_file():
+            if f.is_file() and "vendor" not in f.parts:         # PDF.js and KaTeX are watched in the browser run instead
                 found = set(re.findall(r"https?://[^\s\"'<>)]+", f.read_text("utf-8")))
                 self.assertLessEqual(found, {"http://www.w3.org/2000/svg"}, f.name)
+
+    def test_bundled_libraries_are_served(self):
+        for path, kind in (("/vendor/pdfjs/pdf.min.mjs", "text/javascript"), ("/vendor/pdfjs/pdf.worker.min.mjs", "text/javascript"), ("/vendor/pdfjs/wasm/openjpeg.wasm", "application/wasm"),
+                           ("/vendor/katex/katex.min.css", "text/css"), ("/vendor/katex/fonts/KaTeX_Main-Regular.woff2", "font/woff2")):
+            r, data = self.ask("GET", path)
+            self.assertEqual((r.status, r.getheader("Content-Type").split(";")[0]), (200, kind), path)
+            self.assertGreater(len(data), 1000)
 
     def test_changes_are_safe_when_sent_together(self):
         def add(n):

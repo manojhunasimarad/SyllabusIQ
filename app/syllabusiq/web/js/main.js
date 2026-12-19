@@ -5,6 +5,10 @@ import { concepts, concept, attempt } from "./concepts.js";
 import { library, book } from "./library.js";
 import { progress, settings } from "./progress.js";
 
+// The reader brings PDF.js with it, so it is fetched only when a book is opened.
+const reader = async (...a) => (await import("./reader.js")).reader(...a);
+const code = async (...a) => (await import("./code.js")).code(...a);
+
 const main = document.getElementById("main");
 // What is on screen, so that a note can say where it was written.
 export const where = { screen: "today", concept: null, key: null };
@@ -13,7 +17,7 @@ let visit = 0, leave = null;
 const ROUTES = [
   [/^\/$/, today, "today"], [/^\/study\/([^/]+)$/, study, "study"], [/^\/concepts$/, concepts, "concepts"], [/^\/concepts\/([^/]+)$/, concept, "concepts"],
   [/^\/answers\/(\d+)$/, attempt, "concepts"], [/^\/library$/, library, "library"], [/^\/library\/(\d+)$/, book, "library"],
-  [/^\/progress$/, progress, "progress"], [/^\/settings$/, settings, "settings"],
+  [/^\/read\/([0-9a-f]{64})(?:\/(\d+))?$/, reader, "read"], [/^\/code$/, code, "code"], [/^\/progress$/, progress, "progress"], [/^\/settings$/, settings, "settings"],
 ];
 
 export function show(...children) {
@@ -26,10 +30,10 @@ export async function render(keepPlace = false) {
   const [pattern, screen, nav] = ROUTES.find(([r]) => r.test(path)) ?? [/^/, () => show(h("h1", {}, "That page does not exist"), h("a", { href: "#/" }, "Go to Today")), ""];
   const parts = (path.match(pattern) ?? []).slice(1).map(decodeURIComponent);
   Object.assign(where, { screen: nav || "unknown", concept: null, key: null });
-  for (const a of document.querySelectorAll("[data-nav]")) a.dataset.nav === (nav === "study" ? "today" : nav) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  for (const a of document.querySelectorAll("[data-nav]")) a.dataset.nav === ({ study: "today", read: "library" }[nav] ?? nav) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   const here = window.scrollY;
   try {
-    main.className = nav === "study" ? "narrow" : "";
+    main.className = { study: "narrow", read: "full" }[nav] ?? "";
     await screen({ show: (...c) => { if (mine === visit) show(...c); }, again: () => render(true), current: () => mine === visit, where, onLeave: (f) => { leave = f; } }, ...parts);
   } catch (e) {
     if (mine !== visit) return;
@@ -41,6 +45,8 @@ export async function render(keepPlace = false) {
   if (keepPlace) window.scrollTo(0, here); else { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
 window.addEventListener("hashchange", () => render());
+const bar = document.querySelector(".bar");
+new ResizeObserver(() => document.documentElement.style.setProperty("--bar", `${bar.offsetHeight}px`)).observe(bar);
 
 // A note can be left from anywhere, without leaving what you are doing.
 const note = document.getElementById("note");

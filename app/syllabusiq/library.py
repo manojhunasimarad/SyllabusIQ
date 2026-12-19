@@ -74,7 +74,7 @@ def add_pdf(store: Store, part: Path, sha: str, name: str, subject_id: int) -> d
                     _shelve(store, old["book_id"], subject_id)
                 if not (store.library / f"{sha}.pdf").is_file():      # it had gone missing
                     os.replace(part, store.library / f"{sha}.pdf")
-                return {"book_id": old["book_id"], "already": True}
+                return {"book_id": old["book_id"], "file_id": sha, "already": True}
         info = read_pdf(part)
         with store.lock, store.write():
             if not store.one("SELECT 1 AS x FROM subjects WHERE id = ?", subject_id):
@@ -92,7 +92,7 @@ def add_pdf(store: Store, part: Path, sha: str, name: str, subject_id: int) -> d
                           sha, n, level, heading, first, last)
             _shelve(store, book, subject_id)
             os.replace(part, store.library / f"{sha}.pdf")
-        return {"book_id": book, "already": False, "no_reader": info.get("error") == "no_reader"}
+        return {"book_id": book, "file_id": sha, "already": False, "no_reader": info.get("error") == "no_reader"}
     finally:
         part.unlink(missing_ok=True)
 

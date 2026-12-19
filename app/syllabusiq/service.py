@@ -9,6 +9,9 @@ from datetime import date, datetime, timedelta
 
 from . import __version__, answers, content, engine, library
 from .library import Refused
+from .localai import LocalAI
+from .reading import Reading
+from .tutor import Tutor
 from .store import Store, now
 
 LEARN_PACK = ("before", "guess", "idea", "example", "read")
@@ -21,10 +24,18 @@ def today() -> date:
 
 
 class Service:
-    def __init__(self, store: Store, clock=today):
+    def __init__(self, store: Store, clock=today, ai: LocalAI | None = None, background=False):
         self.s = store
         self.clock = clock
+        self.reading = Reading(store, background)
+        self.ai = ai or LocalAI()
+        self.tutor = Tutor(store, self.reading, self.ai)
         self.load_packs()
+        self.reading.start()
+
+    def stop(self):
+        self.reading.stop()
+        self.ai.stop()
 
     # ------------------------------------------------------------ packs
     def load_packs(self):
@@ -214,7 +225,7 @@ class Service:
         draft = self.s.one("SELECT text FROM drafts WHERE item_key = ?", c["key"])
         checked = item["verdict"] == "sound"
         label = {"pack": "Checked by you" if checked else "Draft written by AI. No person has checked it yet",
-                 "imported": "Checked by you" if checked else "Pasted in. Not checked yet",
+                 "imported": "Checked by you" if checked else f"Written by {body['written_by']}. Not checked yet" if body.get("written_by") else "Pasted in. Not checked yet",
                  "own": "Your own question", "general": "General prompt. You compare with your source"}[item["origin"]]
         return {"key": c["key"], "skill": c["skill"], "purpose": purpose, "familiarity": c["familiarity"], "seen_before": seen,
                 "question": content.question_text(body, c["variant"]), "numeric": c["variant"] is not None,
@@ -256,7 +267,7 @@ class Service:
                     "method": body.get("method", ""), "answer": variant and variant["answer"], "solution": (variant or {}).get("solution", ""),
                     "essential": [{"id": p, "text": points[p]["text"], "hint": points[p].get("hint", ""), "misconception": points[p].get("misconception", "")}
                                   for p in body.get("essential") or [] if p in points],
-                    "origin": item["origin"], "concept_title": concept["title"]}
+                    "origin": item["origin"], "written_by": body.get("written_by", ""), "concept_title": concept["title"]}
         with self.s.write() as s:
             attempt = s.run("""INSERT INTO attempts (concept_id, skill, item_id, item_key, meaning_revision, snapshot, purpose, familiarity,
                 seen_before, gave_up, answer, confidence, hints_used, book_opened, active_seconds, answer_result, corrected_rounding, at, day)
@@ -352,7 +363,7 @@ class Service:
                 "model_solution": snap["model_solution"], "also_valid": snap["also_valid"], "not_enough": snap["not_enough"],
                 "illustration": snap["illustration"], "numeric": snap["answer"] is not None, "result": r["answer_result"],
                 "right_answer": content.show(snap["answer"]) if snap["answer"] else None, "solution": snap["solution"], "how": snap["method"],
-                "origin": snap["origin"], "needs_check": needs_check, "item_check": r["item_check"], "outcome": r["outcome"],
+                "origin": snap["origin"], "written_by": snap.get("written_by", ""), "needs_check": needs_check, "item_check": r["item_check"], "outcome": r["outcome"],
                 "aided": r["aided"], "seen_before": bool(r["seen_before"]), "gave_up": bool(r["gave_up"]), "confidence": r["confidence"],
                 "missed": missed, "mistake": r["mistake"], "difficulty": r["difficulty"], "note": None if r["note"] == "clear" else r["note"],
                 "also_right": bool(r["also_right"]), "familiarity": r["familiarity"], "day": r["day"], "purpose": r["purpose"],
@@ -491,7 +502,13 @@ class Service:
         return p | {"date": day.isoformat(), "usual_minutes": usual, "away": away if away >= 7 else 0, "first_time": last is None
                     and not self.s.one("SELECT 1 AS x FROM attempts"), "needs_review": open_reviews,
                     "answered_today": self.s.one("SELECT count(*) AS n FROM attempts WHERE day = ?", day.isoformat())["n"],
-                    "has_books": bool(self.s.one("SELECT 1 AS x FROM files"))}
+                    "has_books": bool(self.s.one("SELECT 1 AS x FROM files")), "reading": self.reading.recent(),
+                    "hard": self.hard()}
+
+    def hard(self) -> list:
+        """What you said is still hard, newest first."""
+        return self.s.all("""SELECT d.id, d.file_id, d.page, d.concept_id, d.text, d.at, b.title AS book FROM difficulties d LEFT JOIN files f ON f.id = d.file_id
+                             LEFT JOIN books b ON b.id = f.book_id WHERE d.status = 'open' ORDER BY d.id DESC LIMIT 12""")
 
     def started(self, concept_id, source):
         """Keep what was offered beside what was chosen, so that the rules can be judged later."""
@@ -687,6 +704,9 @@ class Service:
         books = self.s.all("SELECT * FROM books ORDER BY title")
         for b in books:
             b["files"] = self.s.all("SELECT id, pages, bytes, text_layer, label_offset, (labels IS NOT NULL) AS has_labels, (SELECT count(*) FROM sections WHERE file_id = files.id) AS sections FROM files WHERE book_id = ?", b["id"])
+            for f in b["files"]:
+                f["text"] = self.reading.status(f["id"])
+                f["read"] = self.s.one("SELECT count(*) AS n FROM page_reads WHERE file_id = ? AND seconds >= 20", f["id"])["n"]
             b["shelves"] = self.s.all("SELECT subject_id, role FROM shelves WHERE book_id = ?", b["id"])
             b["concepts"] = self.s.one("SELECT count(DISTINCT concept_id) AS n FROM source_links l JOIN files f ON f.id = l.file_id WHERE f.book_id = ?", b["id"])["n"]
         return {"subjects": self.subjects(), "books": books}
@@ -724,6 +744,7 @@ class Service:
 
     def remove_book(self, book_id) -> list:
         files = [r["id"] for r in self.s.all("SELECT id FROM files WHERE book_id = ?", book_id)]
+        self.reading.let_go(files)
         for f in files:                                    # the file first: if Windows refuses, nothing is lost
             try:
                 (self.s.library / f"{f}.pdf").unlink(missing_ok=True)
@@ -809,12 +830,33 @@ class Service:
         out.append(f"Sessions started: {d['n']}, of which {d['same']} followed the top recommendation")
         bad = self.s.all("SELECT item_id, verdict FROM item_checks WHERE verdict <> 'sound' ORDER BY id")
         out += [f"Question marked {b['verdict']}: {b['item_id']}" for b in bad]
+        out += self._tutor_report()
         out += ["", "Adapting:"] + [f"- {a}" for a in p["adapting"]] + ["", "Feedback:"]
         out += [f"- [{f['status']}] {f['kind']} on {f['screen'] or '?'}{' / ' + f['concept_id'] if f['concept_id'] else ''}: {f['text'] or '(no text)'}" for f in p["feedback"]]
         return "\n".join(out)
 
+    def _tutor_report(self) -> list:
+        """How the local AI is doing: speed, sources and your ratings. No questions, answers or page text."""
+        exam = json.loads(self.s.setting("ai_check", "null"))
+        done = [f"AI check: {exam['passed']} of {exam['of']} passed, {exam['model']}, first word {exam['first_word_s']} s, {exam['tokens_per_s']} tokens/s, lowest free memory {exam['free_ram_lowest_mb']} MB"] if exam else []
+        runs = [json.loads(r["about"]) for r in self.s.all("SELECT about FROM messages WHERE role = 'ai'")]
+        if not runs:
+            return [*done, "AI answers: none yet"]
+        timed = [r["run"] for r in runs if r.get("run")]
+        mid = lambda key: sorted(r[key] for r in timed)[len(timed) // 2] if timed else "?"
+        book = [r["checks"] for r in runs if r.get("kind") == "book"]
+        rated = Counter(r["rating"] for r in self.s.all("SELECT rating FROM answer_ratings"))
+        return [*done, f"AI answers: {len(runs)}. Models: {', '.join(sorted({r['model'] for r in timed})) or '?'}. On the processor only: {sum(r['cpu'] for r in timed)}",
+                f"First word after {mid('first_word_s')} s, {mid('tokens_per_s')} tokens/s (medians). Cut off: {sum(r['cut_off'] for r in timed)}. Stopped: {sum(bool(r.get('stopped')) for r in runs)}",
+                f"Book answers: {len(book)}. With a source: {sum(bool(c['cited']) for c in book)}. Wrong source numbers: {sum(bool(c['unknown']) for c in book)}. Quotations not in the book: {sum(bool(c['false_quotes']) for c in book)}. Hints held back: {sum(bool(r.get('held_back')) for r in runs)}",
+                f"Your ratings: {', '.join(f'{v} {k}' for k, v in sorted(rated.items())) or 'none'}"]
+
+    def keep_drafts(self, concept_id, items) -> int:
+        return self._add_items(concept_id, items, "imported")
+
     def export(self) -> dict:
         tables = ("subjects", "books", "shelves", "files", "sections", "concepts", "concept_names", "concept_skills", "needs", "source_links", "items",
-                  "item_checks", "paths", "attempts", "marks", "attempt_notes", "attempt_tags", "activity", "feedback", "decisions", "settings")
+                  "item_checks", "paths", "attempts", "marks", "attempt_notes", "attempt_tags", "activity", "feedback", "decisions", "settings",
+                  "reading", "page_reads", "bookmarks", "notes", "difficulties", "conversations", "messages", "answer_ratings")
         return {"app": "SyllabusIQ", "version": __version__, "exported_at": datetime.now().isoformat(timespec="seconds"),
                 "tables": {t: self.s.all(f"SELECT * FROM {t}") for t in tables}}

@@ -1,3 +1,4 @@
+import { stream } from "./chat.js";
 import { h, get, post, del, p, button, link, enc, act, toast, maths, solution, choices, chosen, evidence, glyph, stateTag, pageLink, day, SKILL, STATE, skillPicker, pickedSkills, Problem } from "./dom.js";
 
 export async function concepts(ui) {
@@ -87,11 +88,24 @@ function questions(ui, c, base) {
   return h("section", { class: "card stack" }, h("h2", {}, "Questions"),
     p(q.total ? `${q.total} written for this concept, ${q.checked} checked by you.${fresh ? ` Still unused: ${fresh}.` : ""}${q.faulty ? ` ${q.faulty} withdrawn.` : ""}` : "None written for this concept yet. Until then you get general prompts, such as “explain it in your own words”, and compare with your source."),
     p("Adding questions here shows them to you early. If you can, paste a set without reading it.", "small soft"),
-    h("details", {}, h("summary", {}, "Paste a set written by an AI tool"), h("div", { class: "stack" },
+    c.links.length > 0 && draft(ui, c),
+    h("details", {}, h("summary", {}, "Paste a set written by another AI tool"), h("div", { class: "stack" },
       p("Copy the request, paste it into the AI tool you use, then paste its whole reply here. The request holds this concept's name and key points, and nothing else from your library. Every question stays a draft until you have used it and judged it."),
       h("div", {}, button("Copy the request", async () => { const r = await get(`${base}/prompt`); await copy(r.text); })), h("label", { class: "field" }, h("span", {}, "The reply"), text),
       h("div", {}, button("Add these questions", async () => { const raw = text.value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""); const r = await post(`${base}/questions`, { text: raw }); toast(`${r.added} draft ${r.added === 1 ? "question" : "questions"} added.`); await ui.again(); })))),
     h("details", {}, h("summary", {}, "Write one yourself"), own));
+}
+function draft(ui, c) {
+  const say = h("span", { class: "soft small", role: "status" });
+  return h("div", { class: "row" }, button("Write questions with my local AI", async () => {
+    say.textContent = "Reading the pages…";
+    try {
+      let end = null;
+      await stream("/api/draft-questions", { concept: c.id }, (e) => { if (e.t === "end") end = e; else if (e.seconds) say.textContent = `Writing, ${e.seconds} s…`; });
+      toast(`${end.added} draft ${end.added === 1 ? "question" : "questions"} added. You will see them when you study.${end.refused ? ` ${end.refused} unusable ones were left out.` : ""}`);
+      await ui.again();
+    } finally { say.textContent = ""; }
+  }), say);
 }
 export async function copy(text) {
   try { await navigator.clipboard.writeText(text); toast("Copied."); } catch {

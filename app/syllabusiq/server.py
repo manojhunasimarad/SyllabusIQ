@@ -1,6 +1,7 @@
 """The local web server. Listens on 127.0.0.1 only, and answers only this app's own pages."""
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 import socketserver
@@ -11,18 +12,22 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import __version__, library
+from . import __version__, aicheck, library
 from .content import BadContent
 from .engine import SKILLS
 from .library import Refused
+from .localai import AIError
+from .tutor import ASKS, CODE_ASKS, LANGUAGES, MODES
 from .service import FEEDBACK, Service
 from .store import StoreError
 
 WEB = Path(__file__).parent / "web"
-TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml"}
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
+         ".mjs": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".woff2": "font/woff2", ".pfb": "application/octet-stream", ".ttf": "font/ttf", ".gif": "image/gif"}
+CSP = ("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; "
        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 MAX_BODY = 2_000_000
+MAX_PICTURE = 6_000_000
 HEADER = "X-SyllabusIQ"
 
 
@@ -280,6 +285,172 @@ def _(a, d, file_id):
     a.add_section(file_id, d.text("title", 300).strip(), d.number("first_page", 1), d.number("last_page", 1))
 
 
+# ---- the reader
+
+@route("GET", "/api/read/{id}")
+def _(a, q, file_id):
+    return a.reading.open(file_id)
+
+
+@route("GET", "/api/read/{id}/status")
+def _(a, q, file_id):
+    return a.reading.status(file_id)
+
+
+@route("POST", "/api/read/{id}/moved")
+def _(a, d, file_id):
+    a.reading.moved(file_id, d.number("page", 1, 100000), d.text("zoom", 20, False) or "page-width", d.number("seconds", 0, 10**6, 0), a.clock().isoformat())
+
+
+@route("POST", "/api/read/{id}/bookmark")
+def _(a, d, file_id):
+    return {"added": a.reading.bookmark(file_id, d.number("page", 1, 100000), d.text("label", 200, False))}
+
+
+@route("GET", "/api/find")
+def _(a, q):
+    text = q.get("q", [""])[0][:300]
+    return a.reading.find(text, q.get("file", [None])[0])
+
+
+@route("GET", "/api/notes")
+def _(a, q):
+    return {"notes": a.reading.notes(q.get("file", [None])[0], q.get("q", [""])[0][:300])}
+
+
+@route("POST", "/api/notes")
+def _(a, d):
+    return {"id": a.reading.add_note(d.text("text", 20000), d.choice("kind", ("note", "explanation")), d.text("file_id", 64, False) or None, d.maybe_number("page", 1, 100000),
+                                     d.text("quote", 4000, False), d.maybe_number("message_id", 1))}
+
+
+@route("POST", "/api/notes/{n}")
+def _(a, d, n):
+    a.s.run("UPDATE notes SET text = ? WHERE id = ?", d.text("text", 20000), int(n))
+
+
+@route("DELETE", "/api/notes/{n}")
+def _(a, d, n):
+    a.s.run("DELETE FROM notes WHERE id = ?", int(n))
+
+
+@route("POST", "/api/hard")
+def _(a, d):
+    return {"id": a.reading.hard(d.text("text", 300).strip(), d.text("file_id", 64, False) or None, d.maybe_number("page", 1, 100000), d.text("concept_id", 120, False) or None)}
+
+
+@route("POST", "/api/hard/{n}/clear")
+def _(a, d, n):
+    a.s.run("UPDATE difficulties SET status = 'cleared', cleared_at = datetime('now') WHERE id = ?", int(n))
+
+
+# ---- the local AI
+
+def unlocked(f):
+    """For anything that waits for Ollama: the rest of the app keeps working meanwhile."""
+    f.unlocked = True
+    return f
+
+
+@route("GET", "/api/ai")
+@unlocked
+def _(a, q):
+    return a.tutor.status()
+
+
+@route("POST", "/api/ai")
+def _(a, d):
+    a.s.set("ai_device", d.choice("device", ("auto", "cpu")))
+    model = d.text("model", 200, False)
+    if model:
+        a.s.set("ai_model", model)
+    else:
+        a.s.run("DELETE FROM settings WHERE key = 'ai_model'")
+
+
+@route("POST", "/api/ai/start")
+@unlocked
+def _(a, d):
+    a.ai.start()
+    return a.tutor.status()
+
+
+@route("POST", "/api/ai/unload")
+@unlocked
+def _(a, d):
+    st = a.tutor.status()
+    if st["model"]:
+        a.ai.unload(st["model"])
+
+
+@route("GET", "/api/conversations")
+def _(a, q):
+    return {"conversations": a.tutor.conversations("code" if q.get("kind") == ["code"] else "book", q.get("file", [None])[0])}
+
+
+@route("GET", "/api/conversations/{n}")
+def _(a, q, n):
+    return a.tutor.conversation(int(n))
+
+
+@route("DELETE", "/api/conversations/{n}")
+def _(a, d, n):
+    a.s.run("DELETE FROM conversations WHERE id = ?", int(n))
+
+
+@route("POST", "/api/messages/{n}/rate")
+def _(a, d, n):
+    a.tutor.rate(int(n), d.choice("rating", ("clear", "unclear", "wrong")))
+
+
+STREAMS = {}
+
+
+def stream(path):
+    def add(f):
+        STREAMS[path] = f
+        return f
+    return add
+
+
+@stream("/api/ask")
+def _(a, d):
+    picture = d.data.get("picture")
+    if picture is not None and not (isinstance(picture, str) and len(picture) <= MAX_PICTURE and re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", picture)):
+        raise Refused("That picture could not be used. Select a smaller part of the page.")
+    return a.tutor.ask(question=d.text("question", 4000, False), ask=d.choice("ask", tuple(ASKS), False), mode=d.choice("mode", tuple(MODES)), file_id=d.text("file_id", 64, False) or None,
+                       page=d.maybe_number("page", 1, 100000), selection=d.text("selection", 12000, False), picture=picture, conversation_id=d.maybe_number("conversation", 1))
+
+
+@stream("/api/code")
+def _(a, d):
+    return a.tutor.code(language=d.choice("language", tuple(LANGUAGES)), code=d.text("code", 20000, False), question=d.text("question", 4000, False), ask=d.choice("ask", tuple(CODE_ASKS), False),
+                        conversation_id=d.maybe_number("conversation", 1))
+
+
+@stream("/api/draft-questions")
+def _(a, d):
+    with a.s.lock:
+        concept = a.concept(d.text("concept", 120))
+    for event in a.tutor.draft_questions(concept):
+        if event["t"] == "drafts":
+            with a.s.lock:
+                added = a.keep_drafts(concept["id"], event["items"])
+            event = {"t": "end", "added": added, "refused": event["refused"], "run": event["run"]}
+        yield event
+
+
+@stream("/api/ai/check")
+def _(a, d):
+    with a.s.lock:
+        wanted, device = a.s.setting("ai_model"), a.s.setting("ai_device", "auto")
+    for event in aicheck.run(a.ai, wanted, device):
+        if event["t"] == "end":
+            with a.s.lock:
+                a.s.set("ai_check", json.dumps(event["report"]))
+        yield event
+
+
 @route("GET", "/api/progress")
 def _(a, q):
     return a.progress()
@@ -313,7 +484,7 @@ def _(a, d):
 
 @route("GET", "/api/settings")
 def _(a, q):
-    return {"daily_minutes": int(a.s.setting("daily_minutes", 45)), "backups": a.s.list_backups(), "version": __version__, "folder": str(a.s.folder),
+    return {"daily_minutes": int(a.s.setting("daily_minutes", 45)), "backups": a.s.list_backups(), "version": __version__, "folder": str(a.s.folder), "ai_check": json.loads(a.s.setting("ai_check", "null")),
             "attempts": a.s.one("SELECT count(*) AS n FROM attempts")["n"], "books": a.s.one("SELECT count(*) AS n FROM files")["n"]}
 
 
@@ -331,12 +502,14 @@ def _(a, d):
 def _(a, d):
     a.s.restore(d.text("name", 120))
     a.load_packs()
+    a.reading.start()
 
 
 @route("POST", "/api/delete-everything")
 def _(a, d):
     if d.data.get("confirm") != "DELETE":
         raise Refused("Type DELETE to confirm.")
+    a.reading.let_go()
     try:
         a.s.delete_everything()
     except OSError:
@@ -425,7 +598,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_web(path, method)
             self.close_connection = True
             self.send(404, {"error": "Not found."})
-        except (Refused, BadContent, StoreError) as e:
+        except (Refused, BadContent, StoreError, AIError) as e:
             self.send(400, {"error": str(e)})
         except (ConnectionError, TimeoutError):
             self.close_connection = True
@@ -445,7 +618,7 @@ class Handler(BaseHTTPRequestHandler):
         data = None
         if method in ("POST", "DELETE"):
             n = self.length()
-            if n > MAX_BODY:
+            if n > (MAX_BODY + MAX_PICTURE if path == "/api/ask" else MAX_BODY):
                 self.close_connection = True
                 raise Refused("That is too long.")
             raw = self.rfile.read(n)
@@ -455,10 +628,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise Refused("The request was not understood.") from None
         else:
             data = parse_qs(query)
+        if method == "POST" and path in STREAMS:
+            return self.send_events(STREAMS[path](self.server.app, data))
         for m, pattern, f in ROUTES:
             hit = pattern.match(path)
             if hit and m == method:
-                with self.server.app.s.lock:
+                with contextlib.nullcontext() if getattr(f, "unlocked", False) else self.server.app.s.lock:
                     result = f(self.server.app, data, *map(unquote, hit.groups()))
                 return self.send(200, {"ok": True} if result is None else result)
         self.send(404, {"error": "Not found."})
@@ -473,7 +648,11 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True                        # simplest way to drop the rest of a refused upload
         store = self.server.app.s
         part, sha = library.receive(store, self.rfile, n)
-        self.send(200, library.add_pdf(store, part, sha, name, int(subject)))
+        result = library.add_pdf(store, part, sha, name, int(subject))
+        if not result["already"]:
+            with store.lock:
+                self.server.app.reading.add(sha)
+        self.send(200, result)
 
     # -- sending
     def headers_for(self, kind, size, extra=()):
@@ -495,6 +674,35 @@ class Handler(BaseHTTPRequestHandler):
         self.headers_for("application/json; charset=utf-8", len(raw))
         if self.command != "HEAD":
             self.wfile.write(raw)
+
+    def send_events(self, events):
+        """One line of JSON for each event. If the page goes away, the model is stopped."""
+        self.close_connection = True
+        try:
+            first = next(events)                              # a refusal before any output is an ordinary error
+            self.send_response(200)
+            for k, v in (("Content-Type", "application/x-ndjson; charset=utf-8"), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Connection", "close")):
+                self.send_header(k, v)
+            self.end_headers()
+        except StopIteration:
+            return self.send(500, {"error": "Nothing came back."})
+        try:
+            self.line(first)
+            for event in events:
+                self.line(event)
+        except (Refused, AIError) as e:
+            self.line({"t": "error", "v": str(e)})
+        except (ConnectionError, TimeoutError):
+            pass
+        except Exception as e:
+            log(type(e), e.__traceback__)
+            self.line({"t": "error", "v": "Something went wrong in the app. Your conversation is saved up to here."})
+        finally:
+            events.close()
+
+    def line(self, event):
+        self.wfile.write(json.dumps(event, ensure_ascii=False).encode("utf-8") + b"\n")
+        self.wfile.flush()
 
     def send_web(self, path, method):
         target = (WEB / (path.lstrip("/") or "index.html")).resolve()

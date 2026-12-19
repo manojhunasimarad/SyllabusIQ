@@ -40,7 +40,7 @@ export function toast(text) {
   const t = document.getElementById("toast");
   t.textContent = text;
   clearTimeout(timer);
-  timer = setTimeout(() => { t.textContent = ""; }, 6000);
+  timer = setTimeout(() => { t.textContent = ""; }, 4500);
 }
 
 // Runs an action from a button. Shows a problem where the student is looking, and never loses input.
@@ -125,7 +125,7 @@ export function evidence(states) {
       s.unfamiliar ? "  Also on an unfamiliar question." : "", s.in_review ? `  ${s.in_review} waiting for review.` : ""),
   ]));
 }
-export const pageLink = (l, text) => h("a", { href: `/files/${l.file_id}.pdf#page=${l.first_page}`, target: "_blank", rel: "noopener", class: "button" }, text ?? `Open ${l.place}`);
+export const pageLink = (l, text) => h("a", { href: `#/read/${l.file_id}/${l.first_page}`, class: "button" }, text ?? `Open ${l.place}`);
 
 // Counts seconds while the page is visible.
 export function stopwatch() {

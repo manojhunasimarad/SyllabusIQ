@@ -30,6 +30,7 @@ def main() -> int:
     p = argparse.ArgumentParser(prog="syllabusiq", description="SyllabusIQ, a private study coach.")
     p.add_argument("--port", type=int, default=PORT)
     p.add_argument("--data", type=Path, default=Path(__file__).resolve().parents[2] / "data", help="where your books and answers are kept")
+    p.add_argument("--ollama-port", type=int, default=11434, help="only if your Ollama listens on another port")
     p.add_argument("--no-browser", action="store_true")
     a = p.parse_args()
     address = f"http://127.0.0.1:{a.port}/"
@@ -39,12 +40,13 @@ def main() -> int:
             webbrowser.open(address)
         return 0
 
+    from .localai import LocalAI
     from .server import Server
     from .service import Service
     from .store import Store, StoreError
     try:
         store = Store(a.data)
-        server = Server(Service(store), a.port)
+        server = Server(Service(store, ai=LocalAI(a.ollama_port), background=True), a.port)
     except StoreError as e:
         print(f"SyllabusIQ did not start. {e}")
         return 1
@@ -63,6 +65,7 @@ def main() -> int:
         print("Stopped. Everything is saved.")
     finally:
         server.server_close()
+        server.app.stop()
         store.close()
     return 0
 

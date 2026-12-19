@@ -26,14 +26,14 @@ export async function library(ui) {
       const r = await upload(pick.files[0], subject.value, (t) => { say.textContent = t; });
       if (r.already) toast("That book is already in your library.");
       if (r.no_reader) toast("Added. Its contents page could not be read, so type its sections yourself.");
-      location.hash = `#/library/${r.book_id}`;
+      location.hash = r.file_id ? `#/read/${r.file_id}` : `#/library/${r.book_id}`;
     } finally { say.textContent = ""; }
   }) }, h("h2", {}, "Add a PDF"), h("label", { class: "field" }, h("span", {}, "File"), pick), h("label", { class: "field" }, h("span", {}, "Subject"), subject),
     p("A copy is kept in SyllabusIQ's own folder on this laptop. Your original is not touched.", "small soft"), h("div", { class: "row" }, h("button", { class: "main" }, "Add this book"), say));
   const shelf = (s) => d.books.filter((b) => b.shelves.some((x) => x.subject_id === s.id));
   const loose = d.books.filter((b) => !b.shelves.length);
-  const row = (b, role) => h("li", { class: "row between" }, h("span", {}, link(b.title, `#/library/${b.id}`), b.edition && `, ${b.edition}`, h("span", { class: "soft small" }, `  ${role ?? ""}`)),
-    h("span", { class: "soft small num" }, b.files.map((f) => `${f.pages ?? "?"} pages${f.text_layer === "scan" ? ", scan" : ""}`).join(", "), ` · ${b.concepts} ${b.concepts === 1 ? "concept" : "concepts"}`));
+  const row = (b, role) => h("li", { class: "row between" }, h("span", {}, link(b.title, b.files[0] ? `#/read/${b.files[0].id}` : `#/library/${b.id}`), b.edition && `, ${b.edition}`, h("span", { class: "soft small" }, `  ${role ?? ""}`)),
+    h("span", { class: "soft small num" }, b.files.map((f) => `${f.pages ?? "?"} pages${f.text_layer === "scan" ? ", scan" : ""}`).join(", "), b.files[0]?.read ? ` · ${b.files[0].read} read` : "", ` · ${b.concepts} ${b.concepts === 1 ? "concept" : "concepts"} · `, link("Sections and details", `#/library/${b.id}`)));
   ui.show(h("h1", {}, "Library"), h("section", { class: "card" }, form),
     d.subjects.filter((s) => shelf(s).length).map((s) => h("section", { class: "card stack" }, h("h2", {}, s.name), h("ul", { class: "list" }, shelf(s).map((b) => row(b, b.shelves.find((x) => x.subject_id === s.id).role))))),
     loose.length > 0 && h("section", { class: "card stack" }, h("h2", {}, "No subject"), h("ul", { class: "list" }, loose.map((b) => row(b)))),
@@ -48,7 +48,7 @@ export async function book(ui, id) {
   const ticked = () => [...list.querySelectorAll("input:checked")].map((x) => Number(x.value));
   const list = h("ul", { class: "sections", onchange: () => { const n = ticked().length; count.textContent = n ? `${n} ${n === 1 ? "section" : "sections"} ticked` : "Tick the sections you are studying"; } }, rows.map((s) =>
     h("li", {}, h("input", { type: "checkbox", value: s.id, id: `s${s.id}`, "aria-label": s.title }), h("div", { class: `l${Math.min(4, s.level)}` }, h("label", { for: `s${s.id}` }, s.title), s.concepts.map((c) => h("span", { class: "small" }, "  → ", link(c.title, `#/concepts/${enc(c.id)}`)))),
-      h("a", { href: `/files/${f.id}.pdf#page=${s.first_page}`, target: "_blank", rel: "noopener", class: "small num" }, s.place.replace(/ \(.*/, "")))));
+      h("a", { href: `#/read/${f.id}/${s.first_page}`, class: "small num" }, s.place.replace(/ \(.*/, "")))));
   const skills = skillPicker(["explain", "compute", "reason"]);
   const make = act(async () => {
     const sections = ticked(), k = pickedSkills(skills);
@@ -65,7 +65,7 @@ export async function book(ui, id) {
   const role = (s) => h("label", { class: "row" }, h("span", {}, s.name), h("select", { "data-subject": s.id, class: "auto" }, [["", "Not here"], ["primary", "Primary"], ["supplementary", "Supplementary"]].map(([k, t]) => h("option", { value: k, selected: (b.shelves.find((x) => x.subject_id === s.id)?.role ?? "") === k }, t))));
   const roles = h("fieldset", {}, h("legend", {}, "Subjects"), h("div", { class: "tight" }, b.subjects.map(role)));
   const sure = h("div", { class: "row" }, button("Remove this book", async () => { const n = rows.reduce((t, s) => t + s.concepts.length, 0); sure.replaceChildren(h("span", {}, `${n ? `Its ${n === 1 ? "link" : `${n} links`} will go too. ` : ""}Your answers and progress stay.`), button("Remove it", async () => { await del(`/api/books/${id}`); location.hash = "#/library"; }), button("Keep it", () => ui.again())); }, "link"));
-  ui.show(p(link("Library", "#/library"), "soft"), h("div", { class: "row between" }, h("h1", {}, b.title), f && h("a", { href: `/files/${f.id}.pdf`, target: "_blank", rel: "noopener", class: "button" }, "Open the book")),
+  ui.show(p(link("Library", "#/library"), "soft"), h("div", { class: "row between" }, h("h1", {}, b.title), f && h("a", { href: `#/read/${f.id}`, class: "button main" }, "Read")),
     f?.text_layer === "scan" && p("This is a scan. It opens and links normally.", "soft"),
     rows.length ? list : p("This file has no contents list. Add the sections you need below.", "soft"),
     rows.length > 0 && h("section", { class: "dock stack" }, h("div", { class: "row between" }, count, h("button", { type: "button", class: "main", onclick: make }, "Make concepts")), h("details", {}, h("summary", {}, "Subject and skills"), h("div", { class: "stack" }, h("label", { class: "field" }, h("span", {}, "Subject"), subject), skills))),
