@@ -1,5 +1,7 @@
 # SyllabusIQ: project handoff
 
+> **Newer than this page: night of 19 December 2026.** The owner approved building the app and paused R0's manual review. Where this page says that R1 or application code is not approved, or that the next action is the projection check, it is out of date. Read [BUILD_DECISIONS.md](BUILD_DECISIONS.md) and [app/README.md](app/README.md) first. The rest is kept as the record of where R0 stopped, and its rules on privacy, honesty and Git still apply.
+
 **Read this first.** Snapshot of 19 December 2026, evening. It summarises other files and replaces none of them. If this page disagrees with a linked file, check that file's date.
 
 **In one line:** a paper trial (R0) is approved and prepared as revision 3, which is committed locally and not pushed. The trial has not started, and no person has checked a pack. There is no application code. Building (R1) is **not approved**.

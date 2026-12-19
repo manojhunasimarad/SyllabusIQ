@@ -29,3 +29,14 @@ Green core concept; blue mathematics; yellow interview-relevant; purple advanced
 
 ## Commands
 Benchmarks are run from `benchmarks/`; see "Reproduce" in `M0_RESULTS.md`. Set `PYTHONUTF8=1` on Windows. Add application commands once they exist and have been run.
+
+## Update, 19 December 2026: the app exists
+
+The owner approved application development and paused R0's manual review. This replaces the status line at the top. Read `BUILD_DECISIONS.md` and `app/README.md` before changing code.
+
+- Start: `SyllabusIQ.bat`, or `python -m syllabusiq` from `app/`
+- Test, after every change: `python -m unittest` from `app/`
+- Rebuild the prepared questions from `r0/packs/`: `python app/tools/build_content.py`
+- Never open, print or commit `data/`. It holds the owner's answers.
+- Do not show the owner questions from the eigenvector or SVD packs outside the app. That uses them up.
+- Commit locally by file name. Never push without permission.

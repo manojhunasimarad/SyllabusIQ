@@ -48,3 +48,14 @@
 - Brought `PROJECT_HANDOFF.md` up to revision 3.
 - No pack, sheet, tool or test was changed. Nothing was installed or pushed.
 - The owner then approved two local commits: revision 3 with the project notes, and the single-user proposal. The proposal itself is not approved.
+
+## 2026-12-19, night: first version of the app
+
+- The owner changed direction: build now, and learn from real use. R0's manual review was paused before anything was recorded.
+- Built version 0.1.0 in `app/`: study loop with placement, lesson, repair and retests; five evidence states worked out from attempts; daily plan with reasons; book import and sections as concepts; concepts of the owner's own, marked against their key points; pasted question sets; notes from any screen; progress, backups, restore, export and deletion.
+- Nothing was installed. The app uses Python's standard library, SQLite and the browser. Departures from the approved architecture are in `BUILD_DECISIONS.md`.
+- Tests: 84, covering the study rules, whole sessions over several weeks, storage, access from other websites, and private text in logs. They pass on Python 3.13 in a cloud workspace and on Python 3.10 in the laptop's Linux shell.
+- A run through the screens in Chrome, including a restart in the middle of an answer, found and fixed layout faults. No request left the app.
+- Real textbook, in a throwaway folder: 417 pages and 104 sections read in 2 seconds, and the three packs' page suggestions matched sections 3.8, 4.2 and 4.5.
+- With 4,000 made-up answers and 150 concepts, the slowest screen took under 0.2 seconds in the cloud workspace. The server used about 27 MB of memory.
+- **Not done:** running under Windows Python, a session with networking off on Windows, a hostile PDF, and any use by the owner.

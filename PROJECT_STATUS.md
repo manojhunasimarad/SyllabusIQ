@@ -32,3 +32,11 @@ Updated: 2026-12-18
 - **Open:** the Edge rebuild differs in text order and in SVD page count. The count of failures against revision 2 is 48 on Windows and 52 in the Linux shell.
 - **Not done:** no person has checked a pack. R0 has not started. R1 is not approved.
 - **Next:** the owner checks the projection pack with `r0/OWNER_REVIEW_GUIDE.md`.
+
+## Update, 19 December 2026 (night)
+
+- **The owner changed direction: build the app now, and improve it through real use.** Application development is approved. This replaces "R1 is not approved" above.
+- **R0's manual review is paused.** Part A was opened and stopped a minute later. Nothing was recorded, and no person has checked a pack. All R0 files are unchanged.
+- **Version 0.1.0 is in `app/`.** Start it with `SyllabusIQ.bat`. Instructions: `app/README.md`. Decisions and conflicts with earlier plans: `BUILD_DECISIONS.md`.
+- **Not done:** the app has not yet run under Windows Python. It was tested in two Linux environments and in Chrome.
+- **Next:** the owner uses it on a real subject and leaves notes in the app.
