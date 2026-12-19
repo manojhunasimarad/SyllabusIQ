@@ -1,7 +1,7 @@
 import { h, get, post, p, button, link, day, enc } from "./dom.js";
 
 // Where you stopped reading comes first: opening the book is the usual way in.
-const reading = (t) => t.reading.length > 0 && h("section", { class: "card stack" }, h("h2", {}, "Continue reading"), t.reading.map((r, i) => h("div", { class: "row between" }, h("span", {}, h("strong", {}, r.title), h("span", { class: "soft" }, `  ${r.place ? `p. ${r.place}` : `page ${r.page}`}${r.section ? `, ${r.section}` : ""}`)), link(i ? "Open" : "Continue", `#/read/${r.file_id}`, i ? "button" : "button main"))));
+const reading = (t) => t.reading.length > 0 && h("section", { class: "card stack" }, h("h2", {}, "Continue reading"), t.reading.map((r, i) => h("div", { class: "row between" }, h("span", {}, h("strong", {}, r.title), h("span", { class: "soft" }, `  ${r.course ? "" : r.place ? `p. ${r.place}, ` : `page ${r.page}, `}${r.section ?? ""}`.replace(/, $/, ""))), link(i ? "Open" : "Continue", r.course ? `#/course/${r.file_id}/${r.page}` : `#/read/${r.file_id}`, i ? "button" : "button main"))));
 const hard = (t) => t.hard.length > 0 && h("section", { class: "card stack" }, h("h2", {}, "You said these are still hard"), h("ul", { class: "list" }, t.hard.slice(0, 5).map((x) => h("li", { class: "row between" }, h("span", {}, x.text.length > 110 ? x.text.slice(0, 105) + "…" : x.text, x.book && h("span", { class: "soft small" }, `  ${x.book}`)), h("span", { class: "row" }, x.file_id && link("Go there", `#/read/${x.file_id}/${x.page ?? 1}`), button("Clear now", async () => { await post(`/api/hard/${x.id}/clear`); location.reload(); }, "link"))))));
 
 const KIND = { retest: "Retest", repair: "Fix", continue: "Continue", new: "New" };

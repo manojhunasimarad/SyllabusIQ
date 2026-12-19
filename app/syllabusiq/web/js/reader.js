@@ -20,6 +20,7 @@ async function pdf() {
 export async function reader(ui, file, wanted) {
   const [b, { core, view }] = await Promise.all([get(`/api/read/${file}`), pdf()]);
   if (!ui.current()) return;
+  if (b.course) return location.replace(`#/course/${file}${wanted ? `/${wanted}` : ""}`);
   ui.where.screen = "reader";
   let page = Number(wanted) || b.page, opened = false, marks = new Map(b.bookmarks.map((x) => [x.page, x]));
   const label = (n) => b.labels?.[n - 1] ?? null;

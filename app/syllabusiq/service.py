@@ -8,9 +8,11 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 
 from . import __version__, answers, content, engine, library
+from .courses import Courses
 from .library import Refused
 from .localai import LocalAI
 from .reading import Reading
+from .research import Research
 from .teachdata import TeachingData
 from .tutor import Tutor
 from .store import Store, now
@@ -29,8 +31,11 @@ class Service:
         self.s = store
         self.clock = clock
         self.reading = Reading(store, background)
+        self.courses = Courses(store, self.reading)
+        self.reading.course_pages = self.courses.pages
+        self.research = Research(store, self.courses, lambda: self.clock())
         self.ai = ai or LocalAI()
-        self.tutor = Tutor(store, self.reading, self.ai)
+        self.tutor = Tutor(store, self.reading, self.ai, self.courses)
         self.teaching = TeachingData(store)
         self.load_packs()
         self.reading.start()
@@ -705,13 +710,14 @@ class Service:
     def library_list(self) -> dict:
         books = self.s.all("SELECT * FROM books ORDER BY title")
         for b in books:
+            b["course"] = bool(self.s.one("SELECT 1 AS x FROM courses c JOIN files f ON f.id = c.file_id WHERE f.book_id = ?", b["id"]))
             b["files"] = self.s.all("SELECT id, pages, bytes, text_layer, label_offset, (labels IS NOT NULL) AS has_labels, (SELECT count(*) FROM sections WHERE file_id = files.id) AS sections FROM files WHERE book_id = ?", b["id"])
             for f in b["files"]:
                 f["text"] = self.reading.status(f["id"])
                 f["read"] = self.s.one("SELECT count(*) AS n FROM page_reads WHERE file_id = ? AND seconds >= 20", f["id"])["n"]
             b["shelves"] = self.s.all("SELECT subject_id, role FROM shelves WHERE book_id = ?", b["id"])
             b["concepts"] = self.s.one("SELECT count(DISTINCT concept_id) AS n FROM source_links l JOIN files f ON f.id = l.file_id WHERE f.book_id = ?", b["id"])["n"]
-        return {"subjects": self.subjects(), "books": books}
+        return {"subjects": self.subjects(), "books": books, "courses": self.courses.listing()}
 
     def book_page(self, book_id) -> dict:
         b = self.s.one("SELECT * FROM books WHERE id = ?", book_id)
@@ -859,6 +865,7 @@ class Service:
     def export(self) -> dict:
         tables = ("subjects", "books", "shelves", "files", "sections", "concepts", "concept_names", "concept_skills", "needs", "source_links", "items",
                   "item_checks", "paths", "attempts", "marks", "attempt_notes", "attempt_tags", "activity", "feedback", "decisions", "settings",
-                  "reading", "page_reads", "bookmarks", "notes", "difficulties", "conversations", "messages", "answer_ratings")
+                  "reading", "page_reads", "bookmarks", "notes", "difficulties", "conversations", "messages", "answer_ratings", "course_lessons", "course_progress",
+                  "research_projects", "research_answers", "research_searches", "research_findings", "research_links")
         return {"app": "SyllabusIQ", "version": __version__, "exported_at": datetime.now().isoformat(timespec="seconds"),
                 "tables": {t: self.s.all(f"SELECT * FROM {t}") for t in tables}}

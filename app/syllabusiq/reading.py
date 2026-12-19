@@ -21,6 +21,7 @@ class Reading:
     def __init__(self, store: Store, background=True):
         self.s = store
         self.background = background
+        self.course_pages = lambda file_id: None               # set by the app: the text of a course, which is no PDF
         self.wake = threading.Event()
         self.stopping = False
         self.child = None
@@ -86,6 +87,11 @@ class Reading:
             self.s.run("DELETE FROM pieces WHERE file_id = ?", file_id)
             self.s.run("DELETE FROM pages WHERE file_id = ?", file_id)
             headings = self.s.all("SELECT title, first_page, last_page FROM sections WHERE file_id = ? ORDER BY first_page, position", file_id)
+            course = self.course_pages(file_id)
+        if course is not None:
+            for at in range(0, len(course), BATCH):
+                self._save(file_id, [(page, textbook.clean(text), 0) for page, text in course[at:at + BATCH]], headings, course=True)
+            return "ready"
         flags = {"creationflags": subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS} if os.name == "nt" else {}
         self.current = file_id
         self.child = subprocess.Popen([sys.executable, str(library.WORKER), str(path), "text"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **flags)
@@ -120,7 +126,7 @@ class Reading:
             self.child = None
         return "ready" if done else "failed"
 
-    def _save(self, file_id, batch, headings):
+    def _save(self, file_id, batch, headings, course=False):
         if not batch:
             return
         with self.s.lock, self.s.write():
@@ -128,7 +134,7 @@ class Reading:
                 raise LookupError                               # the book was removed meanwhile
             bad = 0
             for page, text, pictures in batch:
-                q = textbook.quality(text, pictures)
+                q = "good" if course else textbook.quality(text, pictures)
                 bad += q in ("garbled", "image")
                 self.s.run("INSERT OR REPLACE INTO pages VALUES (?,?,?,?)", file_id, page, q, text)
                 if q != "good":
@@ -209,7 +215,7 @@ class Reading:
         if not f:
             raise Refused("That book is not in your library.")
         at = self.s.one("SELECT page, zoom FROM reading WHERE file_id = ?", file_id)
-        return {"file_id": file_id, "book_id": f["book"], "title": f["title"], "pages": f["pages"], "page": at["page"] if at else 1, "zoom": at["zoom"] if at else "page-width",
+        return {"file_id": file_id, "book_id": f["book"], "title": f["title"], "course": bool(self.s.one("SELECT 1 AS x FROM courses WHERE file_id = ?", file_id)), "pages": f["pages"], "page": at["page"] if at else 1, "zoom": at["zoom"] if at else "page-width",
                 "labels": [library.printed(f, p) for p in range(1, (f["pages"] or 0) + 1)] if f["labels"] or f["label_offset"] else None,
                 "sections": self.s.all("SELECT id, level, title, first_page, last_page FROM sections WHERE file_id = ? ORDER BY position", file_id),
                 "text": self.status(file_id), "bookmarks": self.s.all("SELECT id, page, label FROM bookmarks WHERE file_id = ? ORDER BY page", file_id),
@@ -226,10 +232,10 @@ class Reading:
                       file_id, page, min(seconds, 1800), day)
 
     def recent(self, limit=3) -> list:
-        rows = self.s.all("""SELECT r.file_id, r.page, r.at, b.title, f.pages, f.labels, f.label_offset FROM reading r JOIN files f ON f.id = r.file_id
+        rows = self.s.all("""SELECT r.file_id, r.page, r.at, b.title, f.pages, f.labels, f.label_offset, EXISTS(SELECT 1 FROM courses c WHERE c.file_id = f.id) AS course FROM reading r JOIN files f ON f.id = r.file_id
                              JOIN books b ON b.id = f.book_id ORDER BY r.at DESC LIMIT ?""", limit)
         return [{"file_id": r["file_id"], "page": r["page"], "pages": r["pages"], "title": r["title"], "place": library.printed(r, r["page"]),
-                 "section": (self.section(r["file_id"], r["page"]) or {}).get("title")} for r in rows]
+                 "section": (self.section(r["file_id"], r["page"]) or {}).get("title"), "course": r["course"]} for r in rows]
 
     def section(self, file_id, page) -> dict | None:
         """The deepest section that contains a page."""

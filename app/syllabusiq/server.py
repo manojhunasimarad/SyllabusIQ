@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import __version__, aicheck, library, teachdata
+from . import __version__, aicheck, courses, library, research, teachdata
 from .content import BadContent
 from .engine import SKILLS
 from .library import Refused
@@ -469,7 +469,8 @@ def _(a, d):
 
 @stream("/api/code")
 def _(a, d):
-    return a.tutor.code(language=d.choice("language", tuple(LANGUAGES)), code=d.text("code", 20000, False), question=d.text("question", 4000, False), ask=d.choice("ask", tuple(CODE_ASKS), False),
+    course = d.text("course", 64, False)
+    return a.tutor.code(exercise=(course, d.text("exercise", 60)) if course else None, language=d.choice("language", tuple(LANGUAGES)), code=d.text("code", 20000, False), question=d.text("question", 4000, False), ask=d.choice("ask", tuple(CODE_ASKS), False),
                         conversation_id=d.maybe_number("conversation", 1))
 
 
@@ -494,6 +495,128 @@ def _(a, d):
             with a.s.lock:
                 a.s.set("ai_check", json.dumps(event["report"]))
         yield event
+
+
+# ---- courses from a website
+
+@route("POST", "/api/courses/{id}")
+@unlocked
+def _(a, d, source):
+    """The one action that uses the internet. It reads the course's own website, and sends nothing."""
+    got = courses.fetch(source)
+    return a.courses.save(source, got)
+
+
+@route("GET", "/api/course/{id}")
+def _(a, q, file_id):
+    return a.courses.outline(file_id)
+
+
+@route("GET", "/api/course/{id}/lesson/{id}")
+def _(a, q, file_id, lesson):
+    return a.courses.lesson(file_id, lesson)
+
+
+@route("GET", "/api/course/{id}/path/{id}")
+def _(a, q, file_id, topic):
+    return {"path": a.courses.path(file_id, [topic])}
+
+
+@route("POST", "/api/course/{id}/mark")
+def _(a, d, file_id):
+    place = d.maybe_number("place", 0, 1000)
+    a.courses.mark(file_id, d.choice("kind", ("lesson", "exercise")), d.text("item", 60), d.choice("status", ("started", "done", "open"), False), None if place is None else place / 1000)
+
+
+# ---- research projects
+
+@route("GET", "/api/research")
+def _(a, q):
+    return {"projects": a.research.projects()}
+
+
+@route("POST", "/api/research")
+def _(a, d):
+    return {"id": a.research.create(d.text("title", 200).strip(), d.text("idea", 8000, False))}
+
+
+@route("GET", "/api/research/{n}")
+def _(a, q, n):
+    return a.research.page(int(n))
+
+
+@route("POST", "/api/research/{n}")
+def _(a, d, n):
+    a.research.edit(int(n), d.text("title", 200, False).strip() or None, d.choice("stage", tuple(research.STAGE), False), d.choice("status", ("active", "parked"), False))
+
+
+@route("DELETE", "/api/research/{n}")
+def _(a, d, n):
+    a.research.remove(int(n))
+
+
+@route("POST", "/api/research/{n}/answer")
+def _(a, d, n):
+    a.research.answer(int(n), d.choice("question", tuple(research.QUESTIONS)), d.text("text", 12000, False))
+
+
+def sent_finding(a, d):
+    details = d.data.get("details") or {}
+    if not isinstance(details, dict) or not all(isinstance(v, str) and len(v) <= 1500 for v in details.values()):
+        raise Refused("One of the details is too long.")
+    return {"tag": d.choice("tag", tuple(research.TAGS)), "text": d.text("text", 4000).strip(), "details": {k: v.strip() for k, v in details.items()}, "read_on": a.clock().isoformat() if d.flag("read") else d.day("read_on"),
+            "about_id": d.maybe_number("about_id", 1), "stands": d.choice("stands", ("for", "against"), False), **{k: d.text(k, 500, False).strip() for k in ("title", "authors", "year", "venue", "url", "place")}}
+
+
+@route("POST", "/api/research/{n}/findings")
+def _(a, d, n):
+    return {"id": a.research.finding(int(n), sent_finding(a, d))}
+
+
+@route("POST", "/api/research/{n}/findings/{n}")
+def _(a, d, n, finding):
+    if "settled" in d.data:
+        a.research.settle(int(n), int(finding), d.flag("settled"))
+    else:
+        a.research.finding(int(n), sent_finding(a, d), int(finding))
+
+
+@route("DELETE", "/api/research/{n}/findings/{n}")
+def _(a, d, n, finding):
+    a.research.drop(int(n), int(finding))
+
+
+@route("POST", "/api/research/{n}/searches")
+def _(a, d, n):
+    return {"url": a.research.searched(int(n), d.text("words", 300), d.text("catalogue", 60))}
+
+
+@route("POST", "/api/research/{n}/searches/{n}")
+def _(a, d, n, search):
+    a.research.outcome(int(n), int(search), d.text("outcome", 1000, False).strip())
+
+
+@route("POST", "/api/research/{n}/links")
+def _(a, d, n):
+    a.research.tie(int(n), d.choice("kind", ("topic", "place", "concept")), d.text("ref", 120), d.text("label", 300), d.text("file_id", 64, False) or None)
+
+
+@route("DELETE", "/api/research/{n}/links/{n}")
+def _(a, d, n, link):
+    a.research.untie(int(n), int(link))
+
+
+@route("GET", "/api/research/{n}/export/{id}")
+def _(a, q, n, kind):
+    if kind not in ("md", "csv", "bib"):
+        raise Refused("Choose Markdown, CSV or BibTeX.")
+    name, text = a.research.export(int(n), kind)
+    return {"name": name, "text": text}
+
+
+@stream("/api/research/challenge")
+def _(a, d):
+    return a.research.challenge(d.number("project", 1), d.choice("stage", tuple(research.STAGE)), a.ai, a.tutor._model(False), a.s.setting("ai_device", "auto"))
 
 
 @route("GET", "/api/progress")
@@ -546,6 +669,7 @@ def _(a, d):
 @route("POST", "/api/backups/restore")
 def _(a, d):
     a.s.restore(d.text("name", 120))
+    a.courses.kept.clear()
     a.load_packs()
     a.reading.start()
 
@@ -555,6 +679,7 @@ def _(a, d):
     if d.data.get("confirm") != "DELETE":
         raise Refused("Type DELETE to confirm.")
     a.reading.let_go()
+    a.courses.kept.clear()
     try:
         a.s.delete_everything()
     except OSError:

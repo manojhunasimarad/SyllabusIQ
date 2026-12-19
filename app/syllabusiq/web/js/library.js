@@ -1,5 +1,6 @@
 import { h, get, post, del, p, button, link, act, toast, enc, Problem, skillPicker, pickedSkills } from "./dom.js";
 import { subjectsPanel } from "./concepts.js";
+import { getCourse } from "./course.js";
 
 function upload(file, subject, progress) {
   return new Promise((ok, bad) => {
@@ -32,9 +33,9 @@ export async function library(ui) {
     p("A copy is kept in SyllabusIQ's own folder on this laptop. Your original is not touched.", "small soft"), h("div", { class: "row" }, h("button", { class: "main" }, "Add this book"), say));
   const shelf = (s) => d.books.filter((b) => b.shelves.some((x) => x.subject_id === s.id));
   const loose = d.books.filter((b) => !b.shelves.length);
-  const row = (b, role) => h("li", { class: "row between" }, h("span", {}, link(b.title, b.files[0] ? `#/read/${b.files[0].id}` : `#/library/${b.id}`), b.edition && `, ${b.edition}`, h("span", { class: "soft small" }, `  ${role ?? ""}`)),
-    h("span", { class: "soft small num" }, b.files.map((f) => `${f.pages ?? "?"} pages${f.text_layer === "scan" ? ", scan" : ""}`).join(", "), b.files[0]?.read ? ` · ${b.files[0].read} read` : "", ` · ${b.concepts} ${b.concepts === 1 ? "concept" : "concepts"} · `, link("Sections and details", `#/library/${b.id}`)));
-  ui.show(h("h1", {}, "Library"), h("section", { class: "card" }, form),
+  const row = (b, role) => h("li", { class: "row between" }, h("span", {}, link(b.title, b.files[0] ? `#/${b.course ? "course" : "read"}/${b.files[0].id}` : `#/library/${b.id}`), b.edition && `, ${b.edition}`, h("span", { class: "soft small" }, `  ${role ?? ""}`)),
+    h("span", { class: "soft small num" }, b.files.map((f) => `${f.pages ?? "?"} ${b.course ? "lessons" : "pages"}${f.text_layer === "scan" ? ", scan" : ""}`).join(", "), b.files[0]?.read ? ` · ${b.files[0].read} read` : "", ` · ${b.concepts} ${b.concepts === 1 ? "concept" : "concepts"} · `, link("Sections and details", `#/library/${b.id}`)));
+  ui.show(h("h1", {}, "Library"), h("section", { class: "card" }, form), (d.courses ?? []).filter((c) => !c.file_id).map((c) => h("section", { class: "card stack" }, h("div", { class: "row between" }, h("h2", {}, c.title), button("Add this course", async () => { const r = await getCourse(c.source); location.hash = `#/course/${r.file_id}`; }, "main")), p(c.about, "soft"), p(["This reads the lessons once from ", h("a", { href: c.home, target: "_blank", rel: "noreferrer noopener" }, "your website"), ", so that you can read and search them offline and ask about them. Nothing about you is sent. Exercises still run on the website."], "small soft"))),
     d.subjects.filter((s) => shelf(s).length).map((s) => h("section", { class: "card stack" }, h("h2", {}, s.name), h("ul", { class: "list" }, shelf(s).map((b) => row(b, b.shelves.find((x) => x.subject_id === s.id).role))))),
     loose.length > 0 && h("section", { class: "card stack" }, h("h2", {}, "No subject"), h("ul", { class: "list" }, loose.map((b) => row(b)))),
     !d.books.length && p("No books yet. Studying from a paper book, slides or a course? Add its topics by name on the Concepts page.", "soft"), subjectsPanel(ui, d.subjects, !d.subjects.length));

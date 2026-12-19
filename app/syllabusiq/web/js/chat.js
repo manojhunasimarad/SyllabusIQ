@@ -63,7 +63,7 @@ export function chat({ kind, context, go, onSaved, placeholder, conversation = n
   const blank = () => list.replaceChildren(h("div", { class: "empty soft" }, empty));
 
   const citer = (sources) => (n) => { const s = sources?.find((x) => x.n === n); return s && h("button", { type: "button", class: "cite", title: `${place(s)}. Show it in the book`, onclick: () => go?.(s) }, place(s, true)); };
-  const place = (s, short) => (s.place ? `p. ${s.place}` : `PDF ${s.page}`) + (short || s.why === "here" ? "" : `, ${s.book}`);
+  const place = (s, short) => (/^[a-z]\w*-\d+$/i.test(s.place ?? "") ? `lesson ${s.place}` : s.place ? `p. ${s.place}` : `PDF ${s.page}`) + (short || s.why === "here" ? "" : `, ${s.book}`);
 
   // The sentence the answer starts from. It is copied from the page by code, so it is always the book's own.
   const said = (f, sources) => { const s = sources?.find((x) => x.n === f.n); return h("figure", { class: "said" }, h("blockquote", {}, f.sentence), h("figcaption", { class: "small soft" }, "From the book, ", s ? h("button", { type: "button", class: "link", onclick: () => go?.(s) }, place(s)) : `PDF ${f.page}`)); };
@@ -108,7 +108,7 @@ export function chat({ kind, context, go, onSaved, placeholder, conversation = n
     if (running) return;
     const extra = context?.(body) ?? {};
     const sent = { ...extra, ...body, conversation: id };
-    if (mode) sent.mode = mode.value;
+    if (mode) sent.mode = body.mode ?? mode.value;
     const shown = body.question?.trim() || body.shown || "…";
     delete sent.shown;
     if (!id) list.replaceChildren();

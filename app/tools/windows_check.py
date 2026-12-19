@@ -1,6 +1,6 @@
 """Checks SyllabusIQ on the real laptop, with the Python, Ollama and Windows that you use. Started by WindowsCheck.bat.
 
-    python app/tools/windows_check.py [stage ...]      stages: tests app exam old-exam cpu book
+    python app/tools/windows_check.py [stage ...]      stages: tests app course exam old-exam cpu book
 
 Your own database is only read, to make a copy. Everything else happens in a temporary folder and on another port, so a
 SyllabusIQ that is open keeps running. Reports hold counts, times and answers about invented books, and go to private/,
@@ -28,7 +28,7 @@ APP = Path(__file__).resolve().parents[1]
 ROOT = APP.parent
 REPORTS = ROOT / "private" / "checks"
 PORT = 8791
-STAGES = ("tests", "app", "exam", "book", "cpu")
+STAGES = ("tests", "app", "course", "exam", "book", "cpu")
 KEPT = ("attempts", "concepts", "items", "subjects", "books", "files", "sections", "notes", "bookmarks", "conversations", "messages", "answer_ratings", "difficulties", "feedback", "settings", "source_links")
 ENV = os.environ | {"PYTHONUTF8": "1"}
 
@@ -193,6 +193,13 @@ def exam(where=APP, *more):
     return report | {"ok": True}
 
 
+def course():
+    """Reads the real course from its website, the way the button does."""
+    r = subprocess.run([sys.executable, str(APP / "courseworker" / "fetch_course.py"), "llm-from-zero"], capture_output=True, env=ENV, timeout=200)
+    got = json.loads(r.stdout.decode("utf-8"))
+    return {"ok": not got.get("error"), "error_said": got.get("error"), "version": got.get("version"), **{k: len(got.get(k, [])) for k in ("lessons", "exercises", "topics", "papers")}}
+
+
 def book():
     r = subprocess.run([sys.executable, str(APP / "tools" / "check_book.py"), "--out", str(REPORTS)], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     lines = r.stdout.strip().splitlines()
@@ -225,7 +232,7 @@ def main(wanted) -> int:
     if not wanted and plan.is_file():
         wanted = json.loads(plan.read_text("utf-8"))
     wanted = wanted or list(STAGES)
-    run = {"tests": tests, "app": app, "exam": exam, "old-exam": lambda: exam(ROOT / "private" / "exam_030"), "cpu": lambda: exam(APP, "--device", "cpu", "--only", "Says when"), "book": book}
+    run = {"tests": tests, "app": app, "course": course, "exam": exam, "old-exam": lambda: exam(ROOT / "private" / "exam_030"), "cpu": lambda: exam(APP, "--device", "cpu", "--only", "Says when"), "book": book}
     report = {"facts": facts(), "stages": []}
     say(f"Windows check: {', '.join(wanted)}. {report['facts']}")
     for name in wanted:

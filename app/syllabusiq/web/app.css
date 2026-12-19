@@ -217,3 +217,21 @@ button.small { font-size: .9rem; padding: .3rem .7rem; }
   .reader > .side, .reader > .tutor { grid-area: middle; z-index: 12; border: 0; }
 }
 .said { margin: 0 0 .6rem; } .said figcaption { padding-left: .7rem; }
+
+/* Courses and research */
+main.wide { max-width: 88rem; }
+.lesson-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 27rem); gap: 2rem; align-items: start; }
+.lesson-page > .stack { max-width: 46rem; width: 100%; justify-self: center; }
+.lesson-page > .tutor { position: sticky; top: calc(var(--bar, 4rem) + 1rem); height: calc(100vh - var(--bar, 4rem) - 2rem); border: 1px solid var(--line); border-radius: 10px; }
+.lesson-tools { padding: .6rem 1rem; border-bottom: 1px solid var(--line); }
+.lesson { font-family: var(--read); font-size: 1.12rem; line-height: 1.65; display: grid; gap: .9rem; grid-template-columns: minmax(0, 1fr); }
+.lesson h3 { font-family: var(--ui); font-size: 1.15rem; margin-top: .8rem; } .lesson ul, .lesson ol { padding-left: 1.3rem; display: grid; gap: .4rem; }
+.lesson pre { overflow: auto; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: .9rem; line-height: 1.5; } .small-text { font-size: 1rem; }
+.under-code { margin-top: -.6rem; } .around { border-top: 1px solid var(--line); padding-top: 1rem; } .tutor.inline { border: 1px solid var(--line); border-radius: 10px; max-height: 30rem; } .tutor.inline:empty { display: none; }
+.scroll-x { overflow-x: auto; } .scroll-x table { border-collapse: collapse; font-size: .95rem; } .scroll-x th, .scroll-x td { border-bottom: 1px solid var(--line); padding: .45rem .7rem; text-align: left; vertical-align: top; }
+.mark { border: 1px solid var(--line); border-radius: 99px; padding: 0 .55rem; } .mark.done { color: var(--good); border-color: currentColor; } .mark.new { opacity: .75; }
+.steps { display: flex; flex-wrap: wrap; gap: .4rem; } .steps a { border: 1px solid var(--line); border-radius: 8px; padding: .35rem .7rem; text-decoration: none; background: var(--card); } .steps a[aria-current] { border-color: var(--pen); background: var(--pen-wash); }
+.chip { border-radius: 5px; padding: .05rem .45rem; font-size: .8rem; border: 1px solid var(--line); background: var(--paper); } .chip.verified, .chip.metric { color: var(--good); border-color: currentColor; } .chip.unverified, .chip.conflict, .chip.blocker { color: var(--warn); border-color: currentColor; }
+.row > .field { flex: 1 1 12rem; }
+@media (max-width: 1050px) { .lesson-page { grid-template-columns: minmax(0, 1fr); } .lesson-page > .tutor { position: static; height: 34rem; } }
+.stages { display: grid; gap: .2rem; } .stages > details { border-bottom: 1px solid var(--line); padding: .45rem 0; } .stages > details:last-child { border: 0; }
