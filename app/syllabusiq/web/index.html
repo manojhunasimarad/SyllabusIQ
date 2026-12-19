@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>SyllabusIQ</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="name" href="#/">SyllabusIQ</a>
+  <nav aria-label="Main">
+    <a href="#/" data-nav="today">Today</a>
+    <a href="#/concepts" data-nav="concepts">Concepts</a>
+    <a href="#/library" data-nav="library">Library</a>
+    <a href="#/progress" data-nav="progress">Progress</a>
+  </nav>
+  <div class="bar-end">
+    <button type="button" class="quiet" id="note-button">Leave a note</button>
+    <a class="quiet" href="#/settings" data-nav="settings">Settings</a>
+  </div>
+</header>
+<main id="main" tabindex="-1"><p class="loading">Opening…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="note" aria-labelledby="note-title"></dialog>
+<noscript>SyllabusIQ needs JavaScript. Nothing is sent anywhere: it all runs on this laptop.</noscript>
+</body>
+</html>

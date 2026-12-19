@@ -1,0 +1,33 @@
+import { h, get, post, p, button, link, day, enc } from "./dom.js";
+
+const KIND = { retest: "Retest", repair: "Fix", continue: "Continue", new: "New" };
+let only = null;
+
+async function start(t, source) {
+  await post(`/api/study/${enc(t.concept)}/start`, { source });
+  location.hash = `#/study/${enc(t.concept)}`;
+}
+const task = (t, i, source) => h("li", {},
+  h("div", {}, h("strong", {}, `${KIND[t.kind]}: ${t.title}`), h("span", { class: "soft num" }, `  about ${t.minutes} min`)),
+  h("div", { class: "why" }, t.reason),
+  i === 0 && source === "plan" ? null : h("div", { class: "go" }, button("Start", () => start(t, source === "plan" ? "plan" : "list"))));
+
+export async function today(ui) {
+  const t = await get("/api/today" + (only ? `?minutes=${only}` : ""));
+  const date = new Date(t.date + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const first = t.today[0];
+  ui.show(
+    h("div", { class: "tight" }, h("h1", {}, date),
+      first && p(t.first_time ? "Start with one question. Not knowing the answer is fine: it only decides where you begin." : t.away ? "Welcome back. Here is a short way in." : `${t.today.length === 1 ? "One thing" : `${t.today.length} things`} for today, about ${t.minutes} minutes.`, "soft")),
+    first ? h("section", { class: "card stack" },
+      h("ol", { class: "plan" }, t.today.map((x, i) => task(x, i, "plan"))),
+      h("div", { class: "row" }, button(`Start: ${first.title}`, () => start(first, "plan"), "main"),
+        only ? button(`Back to ${t.usual_minutes} minutes`, () => { only = null; return ui.again(); }, "link") : button("Only have 10 minutes?", () => { only = 10; return ui.again(); }, "link")))
+      : h("section", { class: "card stack" }, h("h2", {}, "Nothing is due today"), p("Add concepts from a book, or rest. Retests come back on their own dates."), h("p", {}, link("Add from a book", "#/library", "button main"))),
+    !t.has_books && h("section", { class: "card stack" }, h("h2", {}, "Use your own books"),
+      p("Add a PDF, tick the sections you are studying, and each one becomes a concept you can learn and be tested on."),
+      h("p", {}, link("Add a book", "#/library", "button"))),
+    t.needs_review > 0 && h("p", {}, link(`${t.needs_review} ${t.needs_review === 1 ? "answer is" : "answers are"} waiting for your decision`, "#/progress")),
+    t.later.length > 0 && h("details", {}, h("summary", {}, `Not today: ${t.later.length}`),
+      h("ol", { class: "plan" }, t.later.map((x, i) => task(x, i, "list")))));
+}

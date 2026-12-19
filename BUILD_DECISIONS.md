@@ -1,0 +1,64 @@
+# Build decisions
+
+Started 19 December 2026, when the owner changed direction: **build first, learn from real use, improve continuously.** This file records what that changed and what I decided while building. `DECISIONS.md`, `ROADMAP.md` and everything in `final_spec/` and `r0/` stay as they were.
+
+## What the owner decided on 19 December 2026
+
+| Before | Now |
+|---|---|
+| R0 only. R1 needs separate approval | **Building the app is approved.** R0's manual review is paused |
+| Check content on paper before anyone studies from it | Check it while using it |
+| Ask before starting each stage | Work through milestones without asking about minor choices |
+
+Still in force: nothing is pushed, nothing destructive happens without permission, no paid services, no Docker or WSL2, and AI-written content is never called checked until the owner has checked it.
+
+**R0 is paused, not finished.** The owner's review of the projection pack was opened at 18:04 and paused at 18:05, before any answer, minute or comment was recorded. No pack has been checked by a person. R0's five questions stay unanswered.
+
+## Where the build departs from an earlier decision
+
+Each is my proposal, in use now. The old text is unchanged, and the owner can overrule any of these.
+
+| ID | Earlier decision | What the app does | Why | How to go back |
+|---|---|---|---|---|
+| **BD-01** | Approved architecture: React, FastAPI, Ollama | Python's standard library, SQLite and plain JavaScript. Nothing to install | Installs need permission, RAM is tight, and the first version needs none of them | The rules, storage and screens are separate. The server is one file |
+| **BD-02** | Packs: "Do not study from it yet" | The three draft packs are in the app, labelled as drafts | The owner chose to check through use | Put the three concepts aside |
+| **BD-03** | SU-02, proposed: check each question just after its first use | Adopted. A draft question counts only after the owner calls it sound | It keeps the rule that no unchecked draft is evidence | Change `judge` in `engine.py` |
+| **BD-04** | F-12, proposed: only prepared concepts work | Any topic or book section can become a concept. Without its own questions, it gets general prompts marked against the owner's key points | Three concepts cannot support real M.Tech study | Remove `GENERAL` from `content.py` |
+| **BD-05** | D-010, approved: FSRS. The decision register proposed delaying it | Fixed gaps of 2 and 7 days, then 14, doubling to 90. One factor adjusts the later gaps after 8 delayed retests | FSRS needs a review history that does not exist yet | Replace `skill_state`. All the data it needs is kept |
+| **BD-06** | PDF.js, in both plans | Books open in the browser's own PDF viewer, in a new tab | No download, and Edge's viewer is good | Add PDF.js when marks on pages are built |
+| **BD-07** | Packs are read as YAML | `app/tools/build_content.py` turns them into JSON | The app then needs no YAML library | None needed |
+| **BD-08** | F-11: a change is called "wording" or "meaning" by its author | Any change to a question, its marking list or its answers sends old answers back for review | Simpler and safer. It may ask too often | Add a change type to packs |
+
+## Rules added while building
+
+| ID | Rule |
+|---|---|
+| **BD-09** | Signals change what comes next: a guess brings the retest a day earlier; a confident miss moves up the plan; two "too easy" answers in a row bring a less familiar question, and "too hard" with a miss brings a more familiar one |
+| **BD-10** | Planned times become the owner's own median after three answers in a skill |
+| **BD-11** | At most two misses on one skill in a day. After two misses in a row on a concept, back to the lesson, at most once a week |
+| **BD-12** | Reporting a question as wrong stops it counting until the owner settles it |
+| **BD-13** | Everything the app changed because of the owner's results is listed on the Progress page, in words |
+| **BD-14** | The ten questions on page 1 of the projection check were shown to the owner before this build, without answers. The app treats them as unused, because no answer was seen or given |
+
+## Not reinforcement learning
+
+The app uses fixed rules (`rules-v1`). It is not a bandit and not RL, and the app says so.
+
+It does keep what a later experiment would need. Each time a session starts, the `decisions` table stores what was offered, the rules' order, and what was chosen. Attempts store the result, confidence, time, hints, mistakes and later retests.
+
+**One honest limit:** the rules always rank the same way, so this log cannot show what another choice would have done. Comparing policies needs some deliberate, recorded randomness. With one user there may never be enough data for more than a very simple bandit. I would consider one only after about 200 delayed retests, for a narrow choice such as the next gap, and with the rules as the comparison.
+
+## Security conditions S-1 to S-9
+
+| ID | State |
+|---|---|
+| S-1 this laptop only, S-3 other websites refused, S-5 safe content, S-6 backup and restore, S-7 delete everything, S-8 private logs | Tested by `app/tests` |
+| S-2 no outside requests | Tested for the pages and in a browser run. **Not yet run on Windows with networking off** |
+| S-4 PDF safety | Damaged, oversized and non-PDF files are refused, and reading runs in its own process. **A hostile PDF has not been tested:** opening one relies on the browser's own protection, and links inside a PDF do work |
+| S-9 nothing private in Git | `data/` is ignored, as are PDFs and databases. **There is no automatic check before a commit** |
+
+## Assumptions
+
+- One browser tab studies at a time.
+- Answers may be short notes about work done on paper.
+- The date changes at midnight, laptop time.

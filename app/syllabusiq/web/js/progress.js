@@ -1,0 +1,43 @@
+import { h, get, post, p, button, link, enc, day, toast, stateTag, SKILL, Problem } from "./dom.js";
+import { copy } from "./concepts.js";
+
+const SURE = { guessing: "Guessing", fairly: "Fairly sure", certain: "Certain" };
+const MISTAKE = { gap: "Did not know it", forgot: "Knew it once", slip: "Careless slip", misread: "Misread the question" };
+const NOTE = { confusing: "Confusing", wrong: "Something is wrong", too_hard: "Too hard", too_easy: "Too easy", slow: "Takes too long", bug: "App problem", idea: "Idea", good: "This helped" };
+
+export async function progress(ui) {
+  const d = await get("/api/progress");
+  const skills = ["explain", "compute", "reason", "state", "use"].filter((k) => d.concepts.some((c) => c.states.some((s) => s.skill === k)));
+  const groups = [...d.subjects, { id: null, name: "No subject" }].map((s) => [s, d.concepts.filter((c) => c.subject_id === s.id)]).filter(([, cs]) => cs.length);
+  const answered = d.calibration.filter((c) => c.answers), week = Object.entries(d.minutes_week).filter(([, v]) => v);
+  const KINDS = { answering: "answering questions", lesson: "lessons", repair: "fixing gaps", reading: "the reading step" };
+  ui.show(h("div", { class: "tight" }, h("h1", {}, "What you have shown"), p("Only answers given without help count. Reading and time never do.", "soft")),
+    d.review.length > 0 && h("section", { class: "card stack" }, h("h2", {}, "Waiting for your decision"), h("ul", { class: "list" }, d.review.map((r) => h("li", {}, link(`${r.title}, ${SKILL[r.skill]}`, `#/answers/${r.id}`), h("span", { class: "soft small" }, `  ${day(r.day)}`))))),
+    groups.map(([s, cs]) => h("section", { class: "card stack" }, h("h2", {}, s.name), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Concept"), skills.map((k) => h("th", { scope: "col" }, SKILL[k])))),
+      h("tbody", {}, cs.map((c) => h("tr", {}, h("td", {}, link(c.title, `#/concepts/${enc(c.id)}`)), skills.map((k) => { const x = c.states.find((y) => y.skill === k); return h("td", {}, x ? stateTag(x.state) : h("span", { class: "soft small" }, "Not a target")); })))))))),
+    d.never.length > 0 && h("section", { class: "card stack" }, h("h2", {}, "Started, but never tested"), p(d.never.map((n, i) => [i ? ", " : "", link(`${n.title}: ${SKILL[n.skill]}`, `#/study/${enc(n.id)}`)]))),
+    h("section", { class: "card stack" }, h("h2", {}, "How you are doing"),
+      answered.length ? h("table", {}, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "When you were"), h("th", { scope: "col" }, "Answers"), h("th", { scope: "col" }, "Shown"))), h("tbody", {}, answered.map((c) => h("tr", {}, h("td", {}, SURE[c.confidence]), h("td", { class: "num" }, c.answers), h("td", { class: "num" }, c.passed))))) : p("Answer a few questions, and this will compare how sure you were with how it went.", "soft"),
+      d.retention.tests > 0 && p(`Retests after five days or more: ${d.retention.kept} of the last ${d.retention.tests} passed.`),
+      Object.keys(d.mistakes).length > 0 && p("When you missed: " + Object.entries(d.mistakes).map(([k, n]) => `${MISTAKE[k].toLowerCase()} ${n}`).join(", ") + "."),
+      week.length > 0 && p("Minutes in the last seven days: " + week.map(([k, v]) => `${v} on ${KINDS[k]}`).join(", ") + ". This is effort, not progress.", "soft small")),
+    h("section", { class: "card stack" }, h("h2", {}, "What the app changed because of you"), d.adapting.length ? h("ul", { class: "plainlist" }, d.adapting.map((x) => h("li", {}, x))) : p(`Nothing yet. Times adjust after three answers in a skill, and gaps between retests after ${d.retention.needed} delayed retests.`, "soft"), p("These are fixed rules that react to your results. Nothing here is machine learning.", "small soft")),
+    h("section", { class: "card stack" }, h("div", { class: "row between" }, h("h2", {}, "Your notes"), button("Copy a report for Claude", async () => { const r = await get("/api/report"); await copy(r.text); })),
+      p("The report holds counts, question IDs and your notes. It leaves out your answers and your books.", "small soft"),
+      d.feedback.length ? h("ul", { class: "list" }, d.feedback.map((f) => h("li", { class: "row between" }, h("span", {}, h("strong", {}, NOTE[f.kind]), f.text && `: ${f.text}`, h("span", { class: "soft small" }, `  ${f.screen}, ${day(f.at)}`)), button(f.status === "open" ? "Mark as done" : "Done. Reopen", async () => { await post(`/api/feedback/${f.id}`, { status: f.status === "open" ? "done" : "open" }); await ui.again(); }, "link")))) : p("None yet. “Leave a note” is at the top of every screen.", "soft")));
+}
+
+export async function settings(ui) {
+  const d = await get("/api/settings");
+  const minutes = h("input", { type: "number", min: 5, max: 600, value: d.daily_minutes }), word = h("input", { type: "text", autocomplete: "off", "aria-label": "Type DELETE to confirm" });
+  const named = (n) => { const m = n.match(/^(\d{4}-\d\d-\d\d)_(\d\d)(\d\d)\d\d(?:_\d+)?_(.+)\.db$/); return m ? `${day(m[1])}, ${m[2]}:${m[3]}, ${{ daily: "daily", "by-hand": "made by you", "before-update": "before an update", "before-restore": "before a restore" }[m[4]] ?? m[4]}` : n; };
+  const row = (b) => { const li = h("li", { class: "row between" }, h("span", {}, named(b.name), h("span", { class: "soft small num" }, `  ${Math.max(1, Math.round(b.bytes / 1024))} KB`)), button("Go back to this one", () => { li.replaceChildren(h("span", {}, "Answers given since then will be taken out. A backup of now is made first."), h("span", { class: "row" }, button("Go back", async () => { await post("/api/backups/restore", { name: b.name }); toast("Restored."); await ui.again(); }), button("Cancel", () => ui.again()))); }, "link")); return li; };
+  ui.show(h("h1", {}, "Settings"),
+    h("section", { class: "card stack" }, h("label", { class: "field" }, h("span", {}, "Usual study time, in minutes a day"), minutes), h("div", {}, button("Save", async () => { await post("/api/settings", { daily_minutes: Number(minutes.value) }); toast("Saved."); }, "main"))),
+    h("section", { class: "card stack" }, h("h2", {}, "Backups"), p("One is made each day you use the app, and the last seven are kept. They hold your answers and progress, not your PDFs. They are on this laptop only, so copy an export somewhere else now and then."),
+      h("div", { class: "row" }, button("Back up now", async () => { await post("/api/backups"); toast("Backed up."); await ui.again(); }), button("Export everything as a file", async () => { const e = await get("/api/export"); const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(e, null, 1)], { type: "application/json" })), download: `SyllabusIQ_export_${e.exported_at.slice(0, 10)}.json` }); document.body.append(a); a.click(); a.remove(); })),
+      h("ul", { class: "list" }, d.backups.map(row))),
+    h("section", { class: "card stack" }, h("h2", {}, "Delete everything"), p(`This removes ${d.attempts} ${d.attempts === 1 ? "answer" : "answers"}, ${d.books} ${d.books === 1 ? "book" : "books"} from this app, all notes and all backups. It cannot be undone. Your original PDFs are not touched.`), h("label", { class: "field" }, h("span", {}, "Type DELETE to confirm"), word),
+      h("div", {}, button("Delete everything", async () => { if (word.value !== "DELETE") throw new Problem("Type DELETE first."); await post("/api/delete-everything", { confirm: "DELETE" }); toast("Everything was deleted."); location.hash = "#/"; }))),
+    p(["Version ", d.version, ". Your data is in ", h("code", {}, d.folder)], "small soft"));
+}

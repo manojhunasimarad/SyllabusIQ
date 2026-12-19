@@ -1,0 +1,543 @@
+{
+ "id": "svd",
+ "revision": 3,
+ "title": "Singular value decomposition",
+ "status": "draft",
+ "notation": {
+  "setting": "A is any m by n matrix of real numbers. It has m rows and n columns.",
+  "symbols": {
+   "A = U Sigma V^T": "The singular value decomposition, in its full form",
+   "U": "An m by m orthogonal matrix. Its columns u_1, u_2, ... are the left singular vectors",
+   "V": "An n by n orthogonal matrix. Its columns v_1, v_2, ... are the right singular vectors",
+   "Sigma": "An m by n matrix. It is zero except for the singular values on its diagonal",
+   "sigma_1": "The largest singular value. They are listed from largest to smallest, and none is negative",
+   "orthogonal matrix": "A square matrix whose columns are orthonormal, so U^T U = I",
+   "|x|": "The length of x"
+  },
+  "also_accept": [
+   "The reduced form of the SVD, if the sizes of the matrices are consistent",
+   "Singular values listed in any order, if the vectors match them and the question does not set an order",
+   "The opposite sign for both u and v of the same singular value"
+  ]
+ },
+ "objectives": [
+  "Describe what the three parts of an SVD do to a vector",
+  "Find the singular values of a small matrix, and match left and right singular vectors",
+  "Derive the link with A^T A, and prove simple facts about stretching"
+ ],
+ "prerequisite_checks": [
+  {
+   "checks": "eigenvectors",
+   "question": "Is (1, 1) an eigenvector of [[2, 1], [1, 2]]? If so, what is its eigenvalue?",
+   "answer": "Yes. The result is (3, 3), so the eigenvalue is 3."
+  },
+  {
+   "checks": "orthonormal-vectors",
+   "question": "Are (1, 1) and (1, -1) orthonormal? If not, what would you change?",
+   "answer": "No. They are orthogonal, but each has length sqrt(2). Divide each by sqrt(2)."
+  }
+ ],
+ "skills": [
+  "explain",
+  "compute",
+  "reason"
+ ],
+ "points": {
+  "exists": {
+   "text": "Every real matrix A, of any shape, can be written as A = U Sigma V^T. Here U and V are orthogonal, and Sigma holds the singular values, which are never negative.",
+   "hint": "Does anything in the statement need A to be square?",
+   "misconception": "Only square or invertible matrices have an SVD."
+  },
+  "action": {
+   "text": "A sends each right singular vector v_i to sigma_i u_i. It turns a set of perpendicular directions into another set of perpendicular directions, with a stretch for each.",
+   "hint": "Multiply A = U Sigma V^T on the right by V, then look at one column.",
+   "misconception": "A sends v_i to sigma_i v_i, as it would for an eigenvector."
+  },
+  "eigen_link": {
+   "text": "The eigenvalues of A^T A are never negative. A has min(m, n) singular values: the square roots of the largest min(m, n) eigenvalues of A^T A. If A has more columns than rows, the other n - m eigenvalues of A^T A are 0 and are not singular values. The right singular vectors are eigenvectors of A^T A.",
+   "hint": "Put A = U Sigma V^T into A^T A. What happens to U^T U?",
+   "misconception": "The singular values of A are its own eigenvalues."
+  },
+  "rank": {
+   "text": "The number of nonzero singular values is the rank of A. A singular value of zero means that A sends some unit vector to zero.",
+   "hint": "Which directions does A remove completely?",
+   "misconception": "A small singular value and a zero singular value mean the same thing."
+  },
+  "stretch": {
+   "text": "The largest singular value is the most that A can stretch any vector, so |Ax| is at most sigma_1 |x|.",
+   "hint": "Write x as a combination of the right singular vectors.",
+   "misconception": "The largest eigenvalue always gives the greatest stretch."
+  },
+  "symmetric": {
+   "text": "If A is real and symmetric, its singular values are the sizes of its eigenvalues, without their signs.",
+   "hint": "When A is symmetric, what is A^T A?",
+   "misconception": "For a symmetric matrix, the singular values equal the eigenvalues, even when some are negative."
+  },
+  "signs": {
+   "text": "The singular values are fixed by A, but the singular vectors are not. For a nonzero singular value, u_i and v_i can both change sign together.",
+   "hint": "What happens to the product u_i v_i^T if both signs change?",
+   "misconception": "A matrix has only one correct SVD."
+  }
+ },
+ "explanation": {
+  "uses": [
+   "exists",
+   "action"
+  ],
+  "text": "Any matrix can be understood as three simple steps. First V^T turns the input so that certain perpendicular directions line up with the axes. Then Sigma stretches or shrinks along each axis. Finally U turns the result into place. Either turn may also include a reflection. The amounts of stretch are the singular values. They are never negative, because the turns take care of any change of direction."
+ },
+ "intuition": [
+  "Draw a circle of radius 1 and apply a 2 by 2 matrix to it. You get an ellipse, or a flattened one. The singular values are half its length and half its width.",
+  "An eigenvector must come back along its own line. A right singular vector may come out along a different line, so this idea works for any matrix."
+ ],
+ "prediction": {
+  "question": "A matrix turns a circle of radius 1 into an ellipse. The ellipse is 6 units long and 2 units wide. Which two numbers would you use to describe how much the matrix stretches things?",
+  "answer": "3 and 1. The circle is 2 units across, so it was stretched 3 times in one direction and not at all in the other. These are the singular values."
+ },
+ "worked_example": {
+  "question": "Find an SVD of A = [[4, 0], [6, 4]].",
+  "steps": [
+   {
+    "do": "Work out A^T A = [[52, 24], [24, 16]].",
+    "why": "Its eigenvalues are the squares of the singular values.",
+    "points": [
+     "eigen_link"
+    ]
+   },
+   {
+    "do": "lambda^2 - 68 lambda + 256 = (lambda - 64)(lambda - 4), so the eigenvalues are 64 and 4. The singular values are 8 and 2.",
+    "why": "Take square roots, largest first."
+   },
+   {
+    "do": "Unit eigenvectors of A^T A are v_1 = (2, 1)/sqrt(5) for 64, and v_2 = (1, -2)/sqrt(5) for 4.",
+    "why": "These are the columns of V."
+   },
+   {
+    "do": "u_1 = A v_1 / 8 = (1, 2)/sqrt(5).",
+    "why": "A v_1 = sigma_1 u_1, so divide by sigma_1.",
+    "points": [
+     "action"
+    ]
+   },
+   {
+    "do": "u_2 = A v_2 / 2 = (2, -1)/sqrt(5).",
+    "why": "The same rule, with sigma_2 = 2.",
+    "leave_blank": true
+   },
+   {
+    "do": "Check: u_1.u_2 = 0, and U Sigma V^T gives back A.",
+    "why": "If the u vectors are not orthogonal, something went wrong."
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "svd-explain-1",
+   "skill": "explain",
+   "familiarity": "same",
+   "question": "The SVD writes a matrix as A = U Sigma V^T. In your own words, what does each of the three parts do to a vector x when you work out Ax? Start with the part that acts first.",
+   "essential": [
+    "exists",
+    "action"
+   ],
+   "must_establish": [
+    "V^T acts first, and turns (or reflects) without changing lengths",
+    "Sigma scales along the axes, by the singular values",
+    "U acts last, and turns (or reflects) without changing lengths"
+   ],
+   "model_solution": "V^T acts first. It turns or reflects x, so that the right singular directions line up with the axes. Sigma then multiplies each coordinate by a singular value. If A is not square, it also drops coordinates or adds zeros. Finally U turns or reflects the result. Only Sigma changes lengths.",
+   "also_valid": [
+    "Describing the same steps through A v_i = sigma_i u_i",
+    "Describing a circle becoming an ellipse, if all three parts are identified"
+   ]
+  },
+  {
+   "id": "svd-explain-2",
+   "skill": "explain",
+   "familiarity": "changed",
+   "question": "Two students find an SVD of the same matrix. Their singular values agree, and the largest is not zero. One student has u_1 and v_1. The other has -u_1 and -v_1. Can both be right? What if only the sign of u_1 were different?",
+   "essential": [
+    "signs",
+    "action"
+   ],
+   "must_establish": [
+    "Both can be right when both signs change",
+    "The reason, which is that the two sign changes cancel",
+    "Changing only u_1 is wrong"
+   ],
+   "model_solution": "Yes, both can be right. A v_1 = sigma_1 u_1 gives A(-v_1) = sigma_1 (-u_1), so the changed pair fits equally well. If only u_1 changed, we would need A v_1 = -sigma_1 u_1. That is false, because sigma_1 is not zero.",
+   "also_valid": [
+    "Using u_1 v_1^T = (-u_1)(-v_1)^T"
+   ]
+  },
+  {
+   "id": "svd-explain-3",
+   "skill": "explain",
+   "familiarity": "changed",
+   "question": "A friend says: \"A 2 by 3 matrix has no eigenvectors, so it cannot have an SVD.\" What is right, and what is wrong?",
+   "essential": [
+    "exists",
+    "eigen_link"
+   ],
+   "must_establish": [
+    "Eigenvectors are only defined for square matrices, so the first part is right",
+    "Every real matrix has an SVD, so the conclusion is wrong",
+    "The SVD uses eigenvectors of A^T A (or A A^T), which is square"
+   ],
+   "model_solution": "The first part is right. A maps vectors with 3 entries to vectors with 2 entries, so Av = lambda v makes no sense. The conclusion is wrong, since every real matrix has an SVD. The right singular vectors are eigenvectors of A^T A, which is a square 3 by 3 matrix. They are not eigenvectors of A.",
+   "also_valid": [
+    "Explaining that the input and output directions of an SVD may live in different spaces"
+   ]
+  },
+  {
+   "id": "svd-explain-4",
+   "skill": "explain",
+   "familiarity": "unfamiliar",
+   "question": "A table has 1000 rows, one for each person, and 3 columns of measurements. As a matrix, its singular values are 50, 4 and 0. What does the 0 tell you about the three columns? What would change if the last value were 0.01 instead?",
+   "essential": [
+    "rank"
+   ],
+   "must_establish": [
+    "The rank is 2, so the three columns are linearly dependent",
+    "What this means, for example that one column can be worked out from the other two, or that some combination of columns is zero",
+    "With 0.01 the columns are independent, but only just"
+   ],
+   "model_solution": "Two singular values are not zero, so the rank is 2. There is a unit vector v with Av = 0, so some combination of the three columns is zero for every person. At least one column can be worked out exactly from the others. With 0.01, the rank is 3, and no exact combination is zero. One combination is still very small compared with the rest, so one column is nearly predictable from the others.",
+   "also_valid": [
+    "Saying that the third measurement direction adds no new information, with a reason"
+   ]
+  },
+  {
+   "id": "svd-reason-1",
+   "skill": "reason",
+   "familiarity": "same",
+   "question": "Starting from A = U Sigma V^T, show that each right singular vector v_i is an eigenvector of A^T A with eigenvalue sigma_i^2. To keep it simple, assume that A is square.",
+   "essential": [
+    "eigen_link"
+   ],
+   "must_establish": [
+    "A^T A = V Sigma^T Sigma V^T, using U^T U = I",
+    "Sigma^T Sigma is diagonal, with entries sigma_i^2",
+    "Multiplying by v_i gives A^T A v_i = sigma_i^2 v_i"
+   ],
+   "model_solution": [
+    "A^T = (U Sigma V^T)^T = V Sigma^T U^T.",
+    "So A^T A = V Sigma^T U^T U Sigma V^T = V Sigma^T Sigma V^T, because U^T U = I.",
+    "Sigma^T Sigma is diagonal, with entries sigma_1^2, sigma_2^2 and so on.",
+    "The columns of V are orthonormal, so V^T v_i is the vector e_i, with 1 in place i and 0 elsewhere.",
+    "So A^T A v_i = V Sigma^T Sigma e_i = V (sigma_i^2 e_i) = sigma_i^2 v_i.",
+    "v_i has length 1, so it is not zero. It is an eigenvector with eigenvalue sigma_i^2."
+   ],
+   "also_valid": [
+    "Using A v_i = sigma_i u_i and A^T u_i = sigma_i v_i, if both are justified from the SVD"
+   ]
+  },
+  {
+   "id": "svd-reason-2",
+   "skill": "reason",
+   "familiarity": "changed",
+   "question": "Let A be any real matrix. Without using the SVD, prove that an eigenvalue of A^T A can never be negative. Why does this matter for singular values?",
+   "essential": [
+    "eigen_link"
+   ],
+   "must_establish": [
+    "For an eigenvector v of A^T A, v^T A^T A v equals both lambda |v|^2 and |Av|^2",
+    "|Av|^2 is not negative and |v|^2 is positive, so lambda is not negative",
+    "Singular values are square roots of these eigenvalues, so the roots are real"
+   ],
+   "model_solution": [
+    "Let A^T A v = lambda v, with v not zero.",
+    "Multiply on the left by v^T: v^T A^T A v = lambda v^T v = lambda |v|^2.",
+    "The left side is (Av)^T (Av) = |Av|^2, which is at least 0.",
+    "So lambda = |Av|^2 / |v|^2. We may divide, because v is not zero. So lambda is at least 0.",
+    "Singular values are the square roots of these eigenvalues, so those roots are real numbers."
+   ],
+   "also_valid": [
+    "Working with a unit eigenvector from the start"
+   ]
+  },
+  {
+   "id": "svd-reason-3",
+   "skill": "reason",
+   "familiarity": "changed",
+   "question": "Use the SVD to prove that |Ax| is at most sigma_1 |x| for every vector x. To keep it simple, assume that A is square. Then find a vector for which the two sides are equal.",
+   "essential": [
+    "stretch",
+    "action"
+   ],
+   "must_establish": [
+    "Turning by U or V^T does not change length, or an equivalent expansion in singular vectors",
+    "Each coordinate is multiplied by at most sigma_1",
+    "Equality holds for x = v_1"
+   ],
+   "model_solution": [
+    "The right singular vectors are an orthonormal basis, so x = c_1 v_1 + ... + c_n v_n and |x|^2 = c_1^2 + ... + c_n^2.",
+    "Since A v_i = sigma_i u_i, we get Ax = c_1 sigma_1 u_1 + ... + c_n sigma_n u_n.",
+    "The u vectors are orthonormal, so |Ax|^2 = c_1^2 sigma_1^2 + ... + c_n^2 sigma_n^2.",
+    "Every sigma_i lies between 0 and sigma_1, so |Ax|^2 is at most sigma_1^2 (c_1^2 + ... + c_n^2) = sigma_1^2 |x|^2.",
+    "Lengths are not negative, so taking square roots gives |Ax| at most sigma_1 |x|.",
+    "For x = v_1, |A v_1| = |sigma_1 u_1| = sigma_1 = sigma_1 |v_1|. So the two sides are equal."
+   ],
+   "also_valid": [
+    "Using |U Sigma V^T x| = |Sigma y| with y = V^T x and |y| = |x|",
+    "Giving any nonzero multiple of v_1, or the zero vector, for equality"
+   ]
+  },
+  {
+   "id": "svd-reason-4",
+   "skill": "reason",
+   "familiarity": "unfamiliar",
+   "question": "A is a real symmetric matrix. Prove that its singular values are the sizes of its eigenvalues, without their signs. You may use the fact that a real symmetric n by n matrix has n orthonormal eigenvectors. What are the singular values if the eigenvalues are 3 and -5?",
+   "essential": [
+    "symmetric",
+    "eigen_link"
+   ],
+   "must_establish": [
+    "For symmetric A, A^T A = A^2",
+    "Each of the n eigenvectors of A is an eigenvector of A^T A, with eigenvalue lambda^2",
+    "These n values are all of the eigenvalues, so the singular values are the square roots, |lambda|",
+    "The example gives 5 and 3"
+   ],
+   "model_solution": [
+    "A is symmetric, so A^T = A and A^T A = A^2.",
+    "Let q_1, ..., q_n be orthonormal eigenvectors of A, with A q_i = lambda_i q_i.",
+    "Then A^T A q_i = A^2 q_i = lambda_i^2 q_i.",
+    "These are n independent eigenvectors of the n by n matrix A^T A, so lambda_1^2, ..., lambda_n^2 are all of its eigenvalues.",
+    "The singular values are their square roots. The square root of lambda_i^2 is |lambda_i|.",
+    "For eigenvalues 3 and -5, the singular values are 5 and 3, with the larger first."
+   ],
+   "also_valid": [
+    "Writing A = Q D Q^T and moving the signs of D into one of the orthogonal matrices to build an SVD"
+   ]
+  },
+  {
+   "id": "svd-compute-values",
+   "skill": "compute",
+   "familiarity": "same",
+   "template": "Find the singular values of A = {A}. Write the larger one first.",
+   "essential": [
+    "eigen_link"
+   ],
+   "check": "numbers_equal",
+   "tolerance": 0.01,
+   "method": "Work out A^T A, find its eigenvalues, and take their square roots.",
+   "variants": [
+    {
+     "id": "v1",
+     "A": [
+      [
+       2,
+       2
+      ],
+      [
+       -1,
+       2
+      ]
+     ],
+     "answer": [
+      "3",
+      "2"
+     ],
+     "solution": "A^T A = [[5, 2], [2, 8]]. Its eigenvalues add to 13 and multiply to 36, so they are 9 and 4. The singular values are 3 and 2."
+    },
+    {
+     "id": "v2",
+     "A": [
+      [
+       4,
+       -1
+      ],
+      [
+       5,
+       4
+      ]
+     ],
+     "answer": [
+      "7",
+      "3"
+     ],
+     "solution": "A^T A = [[41, 16], [16, 17]]. Its eigenvalues add to 58 and multiply to 441, so they are 49 and 9. The singular values are 7 and 3."
+    },
+    {
+     "id": "v3",
+     "A": [
+      [
+       2,
+       3
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     "answer": [
+      "4",
+      "1"
+     ],
+     "solution": "A^T A = [[4, 6], [6, 13]]. Its eigenvalues add to 17 and multiply to 16, so they are 16 and 1. The singular values are 4 and 1."
+    },
+    {
+     "id": "v4",
+     "A": [
+      [
+       4,
+       -2
+      ],
+      [
+       4,
+       4
+      ]
+     ],
+     "answer": [
+      "6",
+      "4"
+     ],
+     "solution": "A^T A = [[32, 8], [8, 20]]. Its eigenvalues add to 52 and multiply to 576, so they are 36 and 16. The singular values are 6 and 4."
+    }
+   ]
+  },
+  {
+   "id": "svd-compute-left",
+   "skill": "compute",
+   "familiarity": "changed",
+   "template": "A = {A} has singular value {sigma}, with right singular vector v = {v}. Find the matching left singular vector u.",
+   "essential": [
+    "action"
+   ],
+   "check": "vector_equal",
+   "tolerance": 0.01,
+   "method": "Av = sigma u, so work out Av and divide by sigma. Check that u has length 1.",
+   "variants": [
+    {
+     "id": "v1",
+     "A": [
+      [
+       14,
+       2
+      ],
+      [
+       16,
+       13
+      ],
+      [
+       4,
+       22
+      ]
+     ],
+     "sigma": 30,
+     "v": [
+      "3/5",
+      "4/5"
+     ],
+     "answer": [
+      "1/3",
+      "2/3",
+      "2/3"
+     ],
+     "solution": "Av = (10, 20, 20). Dividing by 30 gives u = (1/3, 2/3, 2/3), which has length 1."
+    },
+    {
+     "id": "v2",
+     "A": [
+      [
+       19,
+       -8
+      ],
+      [
+       14,
+       2
+      ],
+      [
+       -10,
+       20
+      ]
+     ],
+     "sigma": 30,
+     "v": [
+      "4/5",
+      "-3/5"
+     ],
+     "answer": [
+      "2/3",
+      "1/3",
+      "-2/3"
+     ],
+     "solution": "Av = (20, 10, -20). Dividing by 30 gives u = (2/3, 1/3, -2/3), which has length 1."
+    },
+    {
+     "id": "v5",
+     "A": [
+      [
+       22,
+       4
+      ],
+      [
+       13,
+       16
+      ],
+      [
+       2,
+       14
+      ]
+     ],
+     "sigma": 15,
+     "v": [
+      "-3/5",
+      "4/5"
+     ],
+     "answer": [
+      "-2/3",
+      "1/3",
+      "2/3"
+     ],
+     "solution": "Av = (-10, 5, 10). Dividing by 15 gives u = (-2/3, 1/3, 2/3), which has length 1."
+    },
+    {
+     "id": "v6",
+     "A": [
+      [
+       32,
+       43
+      ],
+      [
+       -4,
+       58
+      ],
+      [
+       -34,
+       -14
+      ]
+     ],
+     "sigma": 39,
+     "v": [
+      "12/13",
+      "-5/13"
+     ],
+     "answer": [
+      "1/3",
+      "-2/3",
+      "-2/3"
+     ],
+     "solution": "Av = (13, -26, -26). Dividing by 39 gives u = (1/3, -2/3, -2/3), which has length 1."
+    }
+   ]
+  }
+ ],
+ "written_by": "AI (Claude). Checked by a program, not by a person.",
+ "aliases": [
+  "singular value decomposition"
+ ],
+ "needs": [
+  "eigenvectors"
+ ],
+ "needs_text": [
+  "orthonormal vectors",
+  "the transpose"
+ ],
+ "book_links": [
+  {
+   "file_sha256": "3f87b70c64a35d30ec4e565b4d5cfd18fe913002d3b3bed44691c7d0838911bc",
+   "section": "4.5"
+  }
+ ]
+}
