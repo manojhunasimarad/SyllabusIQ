@@ -2,6 +2,8 @@
 
 18 December 2026, corrected the same day before R0. Proposed for approval. Nothing has been built. Where this set and `strategy_v2/` differ, this set is the current proposal. The earlier documents are unchanged. [FINAL_CONSISTENCY_REVIEW.md](FINAL_CONSISTENCY_REVIEW.md) lists every correction.
 
+> **19 December 2026: for one user.** This page now describes a tool for its owner alone. See [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md). Proposed, not approved.
+
 ## Recommendation in brief
 
 **Build a study coach that picks your next step, makes you attempt it, repairs the gap from your own books, and tests you again later without help.** It reports what you have shown, and says just as clearly what has never been tested.
@@ -27,9 +29,9 @@ Your seven challenges exposed real weaknesses in V2. These are the changes that 
 
 ## Who it is for
 
-A student with a technical book, limited time and a date or goal. The first user is you: an engineer preparing for machine learning interviews alongside postgraduate study.
+You, and nobody else: an engineer preparing for machine learning interviews alongside postgraduate study, with technical books, limited time and a date or goal.
 
-It is not for complete beginners in mathematics, or for anyone who wants summaries in place of reading.
+It is not a product for other students. It has no accounts, sharing or onboarding for strangers, and it makes no claim about how well it would work for anyone else.
 
 ## The product in one loop
 
@@ -114,17 +116,18 @@ Release 1 needs a browser, a small Python server and one database file. It needs
 
 ## Success and failure
 
-The product succeeds if students can do more, unaided, weeks later, for the same study time. [The validation plan](FINAL_VALIDATION_PLAN.md) sets out what each trial can and cannot show.
+The product succeeds if you can do more, unaided, weeks later, for the same study time. [The validation plan](FINAL_VALIDATION_PLAN.md) sets out what each trial can and cannot show.
 
-**I would stop the project if** students in the paper trial would not use it again, if a pack keeps taking more than three hours to check, or if release 1 shows no advantage, and still shows none after one improved repeat.
+**I would stop the project if** you would not use it again after the paper trial, if a pack keeps taking more than three hours to check, or if release 1 shows no advantage, and still shows none after one improved repeat.
 
 ## Main risks
 
 | Risk | Likelihood | Response |
 |---|---|---|
 | Checking content takes too long | High | Measure the first three packs; stop rule above |
-| Generous self-marking | High | Point-by-point marking, separate label, second marker on a sample |
-| No independent checker is available | Medium | Use published exercises as the final test |
+| Generous self-marking | High | Point-by-point marking, separate label, marking a sample again after two weeks |
+| Checking questions uses them up | High | Check each question just after its first use, instead of all in advance |
+| No independent checker is available | High | Program checks, comparison with the book, published exercises as the final test, and the label "No independent check" |
 | Being wrong often is discouraging | Medium | Short sessions, honest wording, easier step after two misses |
 | The method helps less in mathematics than elsewhere | Medium | The [evidence is thinner there](FINAL_LEARNING_MODEL.md), so we test before building more |
 | The library grows into the product | Medium | One library screen in release 1. Search and suggestions wait for R3 |
@@ -134,6 +137,7 @@ The product succeeds if students can do more, unaided, weeks later, for the same
 
 | Document | Answers |
 |---|---|
+| [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md) | What changes with one user, and what is lost |
 | [FINAL_LEARNING_MODEL.md](FINAL_LEARNING_MODEL.md) | Entry paths, skills, evidence and the role of AI |
 | [FINAL_UX_SPEC.md](FINAL_UX_SPEC.md) | Screens and wording |
 | [FINAL_ARCHITECTURE.md](FINAL_ARCHITECTURE.md) | System, content packs, answer checking and updates |

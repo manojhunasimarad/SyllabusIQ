@@ -1,5 +1,7 @@
 # Final UX specification
 
+> **19 December 2026: for one user.** After a first use, the result screen also asks "Is this question sound?" See [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md). Proposed, not approved.
+
 These are paper prototypes of the eight flows you asked for. **Nobody has tried them yet.**
 
 | Flow | Release | Shown to students in R0? |

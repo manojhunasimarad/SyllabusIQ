@@ -10,7 +10,7 @@ Plan, 18 December 2026. **None of these tests has been written or run.** R0 does
 | **MB-2. Two real books** | After R1a, before R2 | Does the model survive real books that differ? |
 | **MB-3. Search across books** | R3 | Can the app find the right place in the right book? |
 
-MB-2 is the new milestone. If it fails, the model is corrected before marks and notes are built on it in R2. It does not delay R1a or R1b, which use one book.
+MB-2 is the new milestone. If it fails, the model is corrected before marks and notes are built on it in R2. It does not delay R1a or R1c, which use one book.
 
 ## MB-1: automated checks
 
@@ -55,7 +55,7 @@ Orthogonal projection, eigenvectors, SVD, rank and null space, orthonormal bases
 6. Repeat steps 1 and 2 with the scan.
 7. Remove book A. Check that nothing was lost except its links.
 
-A second person repeats step 3 for three concepts without seeing your list.
+You repeat step 3 for three concepts a week later, without looking at your first list. This replaces a second person, and is weaker, because you may miss the same thing twice.
 
 ### Measures
 
@@ -67,7 +67,7 @@ A second person repeats step 3 for three concepts without seeing your list.
 | Questions that reject an answer valid in book B | 0 | Any. Correct the question | More than 1 in 10 |
 | Progress after switching or removing a book | Unchanged | – | Any change |
 | Minutes to link one concept in one book | 5 or less | 6 to 10 | Over 10 |
-| Differences the second person found and you missed | 0 or 1 | 2 or 3 | 4 or more |
+| Differences found the second time and missed the first | 0 or 1 | 2 or 3 | 4 or more |
 
 **My guess is that question wording will cause the most trouble**, because packs were written with one book open. This stage exists to find that out early.
 

@@ -1,5 +1,7 @@
 # Final validation plan
 
+> **19 December 2026: for one user.** R1a and the later stages are adapted. **The R0 section below is unchanged, and is still the approved trial.** See [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md). Proposed, not approved.
+
 ## What was wrong with the V2 plan
 
 1. **It mixed different questions.** One trial was expected to show usability, learning and engagement.
@@ -27,8 +29,8 @@ The collection reaches nine packs in two steps:
 
 | Packs | Concepts | Written for | Used in |
 |---|---|---|---|
-| 1 to 3 | Orthogonal projection; eigenvalues and eigenvectors; singular value decomposition | R0 | R0 and R1b |
-| 4 to 9 | One from each of the six pairs below, chosen by coin | R1 | R1a and R1b |
+| 1 to 3 | Orthogonal projection; eigenvalues and eigenvectors; singular value decomposition | R0 | R0 and R1c |
+| 4 to 9 | One from each of the six pairs below, chosen by coin | R1 | R1a and R1c |
 
 **The three R0 concepts are not part of the R1a comparison**, because you will already have studied them while checking. R1a compares 12 *other* concepts:
 
@@ -97,11 +99,11 @@ Each student marks two short pages of similar difficulty, written by us. They us
 2. **A coin picks** which of each pair uses SyllabusIQ. Only those six need packs.
 3. **Equal total time**, including retests. The other six use your normal method, and you may review them whenever you like within that time.
 4. **Final questions are unseen.** There are two per concept at 7 days and two different ones at 21 days. Each time, one has a familiar form and one is unfamiliar.
-5. **They come from someone else**: a classmate or instructor. If nobody is available, they are picked by coin from the book's exercises and stay unseen until test day. Where no suitable exercise exists, replace the pair.
-6. **Marked blind.** Answers are typed and shuffled, with the method hidden. Someone else marks them if possible. The 48 final questions are separate from the 90 pack questions.
+5. **They come from published exercises**, picked by coin, and stay unseen until test day. Before tossing any coin, check that enough suitable exercises exist. Where they do not, replace the pair. If someone offers to write questions, that is better still.
+6. **Marked blind.** Answers are typed and shuffled, with the method hidden. You mark them at least seven days later, against published solutions where they exist. You may still recognise your own answers, so report this as a weakness. The 48 final questions are separate from the 90 pack questions.
 7. **Written down first:** pairs, questions, marking points, times and the rule below.
 
-**Who checks the six packs?** You can, because the final questions are separate. But solving questions while checking is also study. Count that time in SyllabusIQ's share, or have the other person check the packs.
+**Who checks the six packs?** You do, just after the first use of each question. The final questions are separate. Count all checking time in SyllabusIQ's share.
 
 **Main result:** average difference at 21 days, shown pair by pair.
 
@@ -122,60 +124,41 @@ Only **one** improved repeat is allowed, with new concepts. If it also shows no 
 - Pair 3 builds directly on the eigenvector and SVD packs from R0. Both sides benefit, but perhaps not equally. Report the result with and without it.
 - The app schedules retests, and your usual method may not. The trial compares the whole package, so it cannot say *which* part helped.
 
-**Several books:** R0, R1a and R1b all use one book. Whether the design holds for two or more is tested separately, in [MULTI_BOOK_VALIDATION_PLAN.md](MULTI_BOOK_VALIDATION_PLAN.md).
+**Several books:** R0, R1a and R1c all use one book. Whether the design holds for two or more is tested separately, in [MULTI_BOOK_VALIDATION_PLAN.md](MULTI_BOOK_VALIDATION_PLAN.md).
 
-## Stage R1b: small pilot
+## Stage R1c: four weeks of your own use
 
-Six to eight classmates for three weeks, after R1a looks promising.
+This replaces R1b, a three-week pilot with six to eight classmates, because you are now the only user. The earlier text is in Git commit `283dfbe`.
 
-**All of them use the same nine packs:** the three from R0 and the six chosen by coin. The list and revisions are fixed before the first student starts. Only serious errors are corrected during the pilot, and every correction is recorded.
+After R1a looks promising, use SyllabusIQ for four weeks on a goal you really have. The packs are the three from R0 and the six chosen by coin. Correct only serious errors during the four weeks, and record every correction.
 
-Choose students who were not in R0. They can have an exam or interview date, but the app offers no interview or exam mode in this release.
-
-**It answers:** is it usable, do people return, is the content right, and could we run a proper study? **It does not answer:** does it work better than something else? There is no comparison group.
-
-[Guidance for pilot trials](https://doi.org/10.1186/s40814-016-0105-8) notes that their aims differ from trials of effectiveness. So the criteria are about feasibility. They are written for eight students:
+**It answers:** do you keep using it, is the content right, and does it fit your week? **It does not answer:** does it work better than something else? R1a is the only comparison.
 
 | Measure | Go | Change | Stop |
 |---|---|---|---|
-| Finish the three weeks | 6 or more | 4 to 5 | 3 or fewer |
-| Start two or more sessions unprompted in week 3 | 5 or more | 3 to 4 | 2 or fewer |
+| Sessions you started in weeks 3 and 4 | 4 or more | 2 to 3 | 0 to 1 |
 | Retests done within two days of falling due | 70% | 40 to 69% | Under 40% |
-| Serious content errors found | 0 to 1 | 2 to 4 | 5 or more |
-| Student and second marker agree on points | 85% | 70 to 84% | Under 70% |
+| Serious errors per 100 questions used | 0 to 2 | 3 to 5 | Over 5 |
+| Points marked the same way again two weeks later | 85% | 70 to 84% | Under 70% |
 | Average session against its estimated time | Within 25% | Within 50% | Worse |
-| "This feels manageable", 1 to 5 | Median 4 or more | 3 | 2 or less |
+| "This feels manageable", 1 to 5 | 4 or more | 3 | 2 or less |
 
-Small numbers are uncertain. If 6 of 8 finish, the true rate could plausibly be anywhere from **35% to 97%**.
+Marking again measures consistency, and not whether the marks are right.
 
-Scores at 7 and 21 days are reported student by student, and are not averaged into a claim.
-
-**Before starting:** each student agrees to what is recorded, keeps their data on their own computer, and shares only what they choose. Ask NITK whether ethics approval is needed, especially if results may be published.
-
-## A real comparison, if ever
-
-Each student would study matched concepts both ways. To have an 80% chance of detecting an effect:
-
-| True effect (standardised difference) | Students needed |
-|---|---|
-| Large, 0.8 | 15 |
-| Medium, 0.5 | 34 |
-| Small, 0.3 | 90 |
-
-I calculated these for a simple two-sided paired test at the 5% level. Allow extra for dropouts. Packs would be needed for both sides, so that half the students could study each set with the app. I do not recommend planning this until the pilot succeeds.
+**No comparison between people is planned.** Nothing measured here says anything about other students.
 
 ## Ongoing checks
 
 ### Content
 
 - Code rechecks every numeric answer whenever a pack changes.
-- Each question has a "Something's wrong" button.
+- Each question has a "Something's wrong" button, and asks "Is this question sound?" after its first use.
 - More than 2 serious errors in 100 questions withdraws the affected packs until they are rechecked.
 
 ### Marking
 
-- Mark 30 answers again after two weeks, without seeing the first marks. A second person marks the same 30.
-- If students mark themselves more than 10 points higher, show self-marked evidence as weaker.
+- Mark 30 answers again after two weeks, without seeing the first marks. If another person ever offers, they mark the same 30.
+- If your first marks are more than 10 points higher, show self-marked evidence as weaker.
 - Report agreement separately for "met" and "missed". A high overall figure can hide the misses.
 - Report answers, reasoning and independence separately, as [the learning model](FINAL_LEARNING_MODEL.md) defines them.
 - Count "needs review" answers. Any valid route that the list would have rejected is a fault in the pack, not in the student.

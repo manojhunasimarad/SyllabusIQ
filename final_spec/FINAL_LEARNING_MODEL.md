@@ -1,5 +1,7 @@
 # Final learning model
 
+> **19 December 2026: for one user.** Each question is checked by you just after its first use. An attempt counts only if you judge the question sound. See [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md). Proposed, not approved.
+
 Each section separates **evidence** (published findings) from **design choices** (my reasoning, to be tested). Numbers in brackets refer to the sources at the end, most of which I read as abstracts.
 
 ## 1. Three entry paths
@@ -185,7 +187,7 @@ The two limits suit answers of ordinary size. An item with very large or small a
 
 ### What this cannot do
 
-Students judge their own reasoning in release 1, so an invalid argument can be passed by mistake. The app labels such evidence "self-marked". R0 and R1b measure how often a second person disagrees. The rules above are design choices and have not been tested.
+Students judge their own reasoning in release 1, so an invalid argument can be passed by mistake. The app labels such evidence "self-marked". With one user and no second marker, this error rate cannot be measured. Marking a sample again only shows consistency. The rules above are design choices and have not been tested.
 
 ## 5. Where AI belongs
 

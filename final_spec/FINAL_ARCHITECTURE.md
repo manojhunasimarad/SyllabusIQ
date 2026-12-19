@@ -1,5 +1,7 @@
 # Final architecture
 
+> **19 December 2026: for one user.** Each question gains a check status and date. The structure is unchanged. See [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md). Proposed, not approved.
+
 One local web app, one Python process, one SQLite file, a folder of content packs, and a library of your own books. **The learning engine does not depend on any book.** This confirms V2's structure, and adds what your fourth challenge showed was missing: how content is written, checked, reused and updated.
 
 ## System

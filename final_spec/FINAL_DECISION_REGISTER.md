@@ -4,6 +4,8 @@
 
 Confidence is my own judgement. "Evidence" means published findings or our measurements. Anything else is called a hypothesis. Sources are in [the learning model](FINAL_LEARNING_MODEL.md).
 
+**19 December 2026:** SU-01 to SU-06, at the end, adapt these decisions to a single user. F-01 to F-20 are kept as written.
+
 ## What needs you
 
 [FINAL_DECISIONS_REQUIRED.md](FINAL_DECISIONS_REQUIRED.md) lists the decisions that need you, and when. I have decided everything else here, and you can overrule any of it.
@@ -195,3 +197,18 @@ Confidence is my own judgement. "Evidence" means published findings or our measu
 | V2-20 models after tests | Kept. One small experiment moves earlier |
 
 V1 decisions are treated as [V2 proposed](../strategy_v2/ARCHITECTURAL_DECISIONS.md). In particular, D-014 (our extraction rules) would be withdrawn, and D-010 (FSRS) delayed. The one exception is D-022, now kept by F-18.
+
+## Single-user decisions (proposed 19 December 2026)
+
+The owner decided that SyllabusIQ is for their use alone. The entries below are my proposals for what follows from that. Reasons and limits are in [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md).
+
+| ID | Proposal | Changes | Confidence | Would change it |
+|---|---|---|---|---|
+| **SU-01** | Design for one known person. No accounts, sharing or claims about others | F-01, scope only | High | You want to offer it to others |
+| **SU-02** | Check each question just after its first use. An attempt counts only if the question is judged sound | F-02 (checking effort), F-07, F-10 | Medium. Untested | In R0, you miss errors that a later check finds, or learning and checking one concept takes over 3 hours |
+| **SU-03** | No independent person is required. Every summary then says "No independent check" | F-13 | High on the label, low on the substitutes being enough | Someone offers to review |
+| **SU-04** | R1a uses published exercises and delayed self-marking | F-13 | Medium | Too few suitable exercises exist |
+| **SU-05** | R1c, four weeks of your own use, replaces R1b | F-13 | Medium-high | You want evidence about other people |
+| **SU-06** | Your own trial of both systems decides marks or colours | F-14 | High | Nothing: it is your preference |
+
+S-1 to S-9 (F-18) and the separation of progress from books (F-19) are not changed.

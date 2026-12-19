@@ -2,10 +2,12 @@
 
 This would replace M1 to M6. `ROADMAP.md` stays unchanged until you approve.
 
+> **19 December 2026: for one user.** R1b, the trial with classmates, is replaced by R1c, your own use. See [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md). Proposed, not approved.
+
 ```mermaid
 flowchart LR
   R0[R0 Paper trial] -->|your approval| R1[R1 Build the study loop]
-  R1 --> A[R1a Your own trial] -->|promising| B[R1b Small pilot]
+  R1 --> A[R1a Your own trial] -->|promising| B[R1c Four weeks of real use]
   A -->|promising| MB[MB-2 Two real books] --> R2
   B -->|go| R2[R2 Marks and interviews] --> R3[R3 Library search] --> R4[R4 Live AI help]
   R1 -.-> L[Hint experiment, outside the app]
@@ -28,6 +30,8 @@ flowchart LR
 
 **No application code, installed packages, hardware or live AI.** The steps are in [FINAL_R0_CHECKLIST.md](FINAL_R0_CHECKLIST.md). R0 ends with a written go or stop recommendation. **R1 needs your separate approval.**
 
+This table is R0 as approved. A version for one person, about 6 to 8 hours, is proposed in [SINGLE_USER_REDESIGN.md](SINGLE_USER_REDESIGN.md), section 3, and needs your decision.
+
 ## R1: the study loop
 
 **Question:** is the method promising against your usual way of studying?
@@ -47,20 +51,20 @@ Built in five steps. Each one works before the next starts:
 
 Local-only access and the network guard (S-1 to S-3) are in place from the first step that starts a server. The full list is in [the architecture](FINAL_ARCHITECTURE.md), with a map of what comes from `M1_PLAN.md`.
 
-**Content:** packs 4 to 9, one from each R1a pair, written only after the coin is tossed. That is 48 written questions and 12 templates, an estimated 9 to 12 hours to check. All nine packs hold 72 written questions and 18 templates.
+**Content:** packs 4 to 9, one from each R1a pair, written only after the coin is tossed. That is 48 written questions and 12 templates. Checked all at once, they would take an estimated 9 to 12 hours. Under the single-user proposal, you check each question just after its first use instead. All nine packs hold 72 written questions and 18 templates.
 
 **Then two trials:**
 
 - **R1a:** you, comparing 12 concepts. Six use packs 4 to 9, and six use your usual method.
-- **R1b:** six to eight classmates, using all nine packs. It runs only if R1a is promising.
+- **R1c:** you, for four weeks of ordinary use on a real goal. It runs only if R1a is promising. It replaces R1b, the pilot with classmates.
 
 **Optional, outside the app:** the hint-rewording experiment, using the models already installed. You would judge 100 short outputs. A pass makes live hints a candidate for R4. Bringing them forward would need your approval.
 
 ### MB-2: two real books
 
-After R1a, link eight concepts in two very different books, and one scan. Check that pages, notation, conflicts and progress all hold up. It takes about 4 to 6 hours, and is set out in [MULTI_BOOK_VALIDATION_PLAN.md](MULTI_BOOK_VALIDATION_PLAN.md). It is separate from R0 and from R1b.
+After R1a, link eight concepts in two very different books, and one scan. Check that pages, notation, conflicts and progress all hold up. It takes about 4 to 6 hours, and is set out in [MULTI_BOOK_VALIDATION_PLAN.md](MULTI_BOOK_VALIDATION_PLAN.md). It is separate from R0 and from R1c.
 
-**Gate to R2:** R1a is promising, R1b meets its "go" criteria, and MB-2 finds no fault in the data model that is still open.
+**Gate to R2:** R1a is promising, R1c meets its "go" criteria, and MB-2 finds no fault in the data model that is still open.
 
 ## R2: marks, interviews and exams
 
@@ -91,7 +95,7 @@ After R1a, link eight concepts in two very different books, and one scan. Check 
 - Suggested missing points, and explanations of selected text.
 - Only features that passed their tests.
 
-**Gate:** students using it do no worse on later unaided questions.
+**Gate:** with it, you do no worse on later unaided questions.
 
 ## Feature classes
 
@@ -108,10 +112,11 @@ After R1a, link eight concepts in two very different books, and one scan. Check 
 | Stage | Hours | Basis |
 |---|---|---|
 | R0 | About 9 to 14 | The table above |
-| R1 content | About 9 to 12 | Six more packs at 1.5 to 2 hours |
+| R1 content | Not yet known | Checking moves into study time. R0 would measure it. Checked all at once: 9 to 12 |
 | R1a trial | About 12 to 14 of study, plus 3 to 4 of tests, over several weeks | 12 concepts at 60 to 70 minutes, and 48 final questions |
 | MB-2 | About 4 to 6 | Linking and comparing eight concepts in two books |
-| An independent person | About 1 in R0, then 5 to 6 in R1a | Solve 10 questions; later write or choose 48, and mark them |
+| R1c | Your normal study time | Four weeks of ordinary use |
+| An independent person | None required. About 1, if someone offers | Solve 10 questions |
 
 I have left out calendar dates, because R0 exists to replace these estimates with measurements.
 
