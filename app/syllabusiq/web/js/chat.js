@@ -65,6 +65,9 @@ export function chat({ kind, context, go, onSaved, placeholder, conversation = n
   const citer = (sources) => (n) => { const s = sources?.find((x) => x.n === n); return s && h("button", { type: "button", class: "cite", title: `${place(s)}. Show it in the book`, onclick: () => go?.(s) }, place(s, true)); };
   const place = (s, short) => (s.place ? `p. ${s.place}` : `PDF ${s.page}`) + (short || s.why === "here" ? "" : `, ${s.book}`);
 
+  // The sentence the answer starts from. It is copied from the page by code, so it is always the book's own.
+  const said = (f, sources) => { const s = sources?.find((x) => x.n === f.n); return h("figure", { class: "said" }, h("blockquote", {}, f.sentence), h("figcaption", { class: "small soft" }, "From the book, ", s ? h("button", { type: "button", class: "link", onclick: () => go?.(s) }, place(s)) : `PDF ${f.page}`)); };
+
   function mine(text, about = {}) {
     return h("div", { class: "msg you" }, about.selection && h("blockquote", {}, about.selection.length > 260 ? about.selection.slice(0, 250) + "…" : about.selection), about.picture && p("A picture from the page", "small soft"), about.code && h("details", {}, h("summary", { class: "small" }, "The code I sent"), h("pre", {}, h("code", {}, about.code))), h("p", { class: "keep" }, text));
   }
@@ -76,8 +79,9 @@ export function chat({ kind, context, go, onSaved, placeholder, conversation = n
       if (c.unknown?.length) warn.push(`It names ${c.unknown.length === 1 ? "a source" : "sources"} that ${c.unknown.length === 1 ? "does" : "do"} not exist: ${c.unknown.map((n) => `[${n}]`).join(", ")}.`);
       if (c.false_quotes?.length) warn.push(`These words are in quotation marks, but are not in the passages it was given: “${c.false_quotes[0]}”.`);
       if (c.unknown_pages?.length) warn.push(`It mentions page ${c.unknown_pages.join(", ")}, which it was not shown.`);
-      if (!c.cited?.length && m.mode !== "guide" && a.ask !== "check" && m.text.length > 200) warn.push("It names no page as its source. Treat all of it as the AI's own explanation.");
+      if (!c.cited?.length && !a.found && m.mode !== "guide" && a.ask !== "check" && m.text.length > 200) warn.push("It names no page as its source. Treat all of it as the AI's own explanation.");
     }
+    for (const s of c.sums ?? []) warn.push(`The arithmetic is wrong: “${s.wrote}” should give ${s.is}. Do not rely on what follows from it.`);
     if (a.run?.cut_off) warn.push("It ran out of room. Ask it to continue.");
     const buttons = h("div", { class: "row small after" });
     const rate = (k, text, said) => button(text, async () => { await post(`/api/messages/${m.id}/rate`, { rating: k }); m.rating = k; drawButtons(); toast(said); onSaved?.(); if (k === "unclear") ask({ ask: "simpler" }); }, "link");
@@ -93,7 +97,7 @@ export function chat({ kind, context, go, onSaved, placeholder, conversation = n
         : kind === "book" ? [rate("clear", "Clear now", "Good."), rate("unclear", "Still unclear", "Kept on your list. Trying a simpler way."), rate("wrong", "It's wrong", "Noted. Trust the book.")] : [rate("clear", "Helped", "Good."), rate("wrong", "It's wrong", "Noted.")]),
     ]);
     drawButtons();
-    return h("div", { class: "msg ai" }, rich(m.text, citer(sources)), a.stopped && p("You stopped it here.", "small soft"), a.static && p(a.static, "small soft"),
+    return h("div", { class: "msg ai" }, a.found && said(a.found, sources), rich(m.text, citer(sources)), a.stopped && p("You stopped it here.", "small soft"), a.static && p(a.static, "small soft"),
       warn.length > 0 && h("div", { class: "warn small" }, warn.map((w) => p(w))),
       sources.length > 0 && h("details", { class: "small" }, h("summary", {}, `What the book says (${sources.length} ${sources.length === 1 ? "passage" : "passages"})`),
         sources.map((s) => h("div", { class: "passage" }, h("button", { type: "button", class: "link", onclick: () => go?.(s) }, `[${s.n}] ${place(s)}`), p(s.text.length > 700 ? s.text.slice(0, 690) + "…" : s.text)))),
@@ -115,13 +119,15 @@ export function chat({ kind, context, go, onSaved, placeholder, conversation = n
     if (body.question) box.value = "";
     running = new AbortController();
     send.hidden = true; stop.hidden = false;
-    let text = "", sources = [], drawn = 0, ended = null, queued = null;
-    const draw = () => { queued = null; drawn = performance.now(); live.replaceChildren(rich(text, citer(sources))); down(); };
+    let text = "", sources = [], found = null, drawn = 0, ended = null, queued = null;
+    const draw = () => { queued = null; drawn = performance.now(); live.replaceChildren(...[found && said(found, sources), rich(text, citer(sources))].filter(Boolean)); down(); };
     try {
       await stream(kind === "book" ? "/api/ask" : "/api/code", sent, (e) => {
         if (e.t === "start") { id = e.conversation; sources = e.sources; live.replaceChildren(p(sources.length ? "Reading the page…" : "Thinking…", "soft"), e.static && p(e.static, "small soft")); }
-        else if (e.t === "wait" && !text) live.replaceChildren(p(e.seconds > 8 ? `Waking the model up, ${e.seconds} s. The first answer takes longest.` : "Thinking…", "soft"));
+        else if (e.t === "found") { found = e; live.replaceChildren(said(found, sources), p("Explaining it…", "soft")); down(); }
+        else if (e.t === "wait" && !text && !found) live.replaceChildren(p(e.seconds > 8 ? `Waking the model up, ${e.seconds} s. The first answer takes longest.` : "Thinking…", "soft"));
         else if (e.t === "text") { text += e.v; if (/[$\\]/.test(e.v)) loadMaths(); queued ??= setTimeout(draw, Math.max(0, 90 - (performance.now() - drawn))); }
+        else if (e.t === "again") { text = ""; clearTimeout(queued); queued = null; live.replaceChildren(...[found && said(found, sources), p("A sum was wrong. Working it out again…", "soft")].filter(Boolean)); }
         else if (e.t === "end") ended = e.message;
       }, running.signal);
       await loadMaths();

@@ -216,3 +216,4 @@ button.small { font-size: .9rem; padding: .3rem .7rem; }
   .reader, .reader.with-side, .reader.with-chat, .reader.with-side.with-chat { grid-template: "bar" auto "middle" minmax(0, 1fr) / minmax(0, 1fr); }
   .reader > .side, .reader > .tutor { grid-area: middle; z-index: 12; border: 0; }
 }
+.said { margin: 0 0 .6rem; } .said figcaption { padding-left: .7rem; }

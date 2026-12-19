@@ -68,6 +68,13 @@ def pieces(text: str, size: int = CHUNK) -> list:
     return found
 
 
+def weight(piece: str) -> float:
+    """Pages of an index or a list of references repeat a book's words without explaining them."""
+    if len(re.findall(r"[^\W\d_]{3,}, \d{1,4}\b", piece)) >= 8:
+        return 0.3
+    return 0.6 if len(re.findall(r"\b(?:1[89]|20)\d\d\b", piece)) >= 6 else 1.0
+
+
 def terms(text: str, most: int = 24) -> list:
     """Words worth searching for, in order, without repeats."""
     words = re.findall(r"[^\W_]+(?:'[a-z]+)?", unicodedata.normalize("NFKC", text).lower())

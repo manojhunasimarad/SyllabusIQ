@@ -31,8 +31,8 @@ export async function progress(ui) {
 
 function exam(ui, last) {
   const say = h("p", { class: "soft small", role: "status" }), out = h("div", { class: "stack" });
-  const draw = (r) => r && out.replaceChildren(p(`Last check, ${day(r.at)}: ${r.passed} of ${r.of} passed with ${r.model}. First word after ${r.first_word_s} s (slowest ${r.slowest_first_word_s} s), then ${r.tokens_per_s} tokens a second. Lowest free memory: ${r.free_ram_lowest_mb} MB.`),
-    h("details", {}, h("summary", {}, "See every answer"), r.results.map((x) => h("div", { class: "passage" }, h("strong", {}, `${x.ok ? "Passed" : "Look at this"}: ${x.name}`), x.why.length > 0 && p(x.why.join("; "), "small error"), rich(x.answer)))));
+  const draw = (r) => r && out.replaceChildren(p(`Last check, ${day(r.at)}: ${r.passed} of ${r.of} passed with ${r.model}${r.held_out ? ` (${r.held_out.passed} of ${r.held_out.of} on questions never used to improve it)` : ""}. First word after ${r.first_word_s} s (slowest ${r.slowest_first_word_s} s), then ${r.tokens_per_s} tokens a second. Lowest free memory: ${r.free_ram_lowest_mb} MB.`),
+    h("details", {}, h("summary", {}, "See every answer"), r.results.map((x) => h("div", { class: "passage" }, h("strong", {}, `${x.ok && !x.strict?.length ? "Passed" : "Look at this"}: ${x.name}`), x.why.concat(x.strict ?? []).length > 0 && p(x.why.concat(x.strict ?? []).join("; "), "small error"), rich(x.answer)))));
   draw(last);
   return [h("div", { class: "row" }, button("Check how well it teaches", async () => {
     let end = null;
