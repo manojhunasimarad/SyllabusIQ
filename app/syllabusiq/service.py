@@ -866,6 +866,6 @@ class Service:
         tables = ("subjects", "books", "shelves", "files", "sections", "concepts", "concept_names", "concept_skills", "needs", "source_links", "items",
                   "item_checks", "paths", "attempts", "marks", "attempt_notes", "attempt_tags", "activity", "feedback", "decisions", "settings",
                   "reading", "page_reads", "bookmarks", "notes", "difficulties", "conversations", "messages", "answer_ratings", "course_lessons", "course_progress",
-                  "research_projects", "research_answers", "research_searches", "research_findings", "research_links")
+                  "research_projects", "research_answers", "research_searches", "research_findings", "research_links", "research_repo_snapshots")
         return {"app": "SyllabusIQ", "version": __version__, "exported_at": datetime.now().isoformat(timespec="seconds"),
                 "tables": {t: self.s.all(f"SELECT * FROM {t}") for t in tables}}

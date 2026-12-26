@@ -1,5 +1,11 @@
 # Development log
 
+## 2026-12-26: bounded public-source discovery
+- Added an opt-in GitHub repository API search and a refresh for the 11 repositories supplied by the owner. Only explicit query words and public repository metadata pass through the fixed-host `public_github.py` boundary; no credentials, project notes, book text or repository contents are sent.
+- Search results remain leads. The research database records project-scoped daily star snapshots for measured star growth, and the UI distinguishes that from GitHub's official weekly Trending page.
+- Added ten browser-only social/developer discovery links. They are not scraped and cannot be treated as primary evidence; detected repository-code licenses do not automatically license documentation, quiz text or paid services.
+- Added the GitHub metadata boundary to the architecture and recorded this narrow exception to BD-32. Tests use fake responses; no external metadata or user research data is copied into the repository.
+
 ## 2026-12-18: technical discovery
 - Inspected Windows and WSL2 with read-only commands. Nothing was installed.
 - Ran throwaway extraction probes on `mml-book.pdf` outside this folder, using the installed PyMuPDF. Output was counts only, except 12 contents headings.

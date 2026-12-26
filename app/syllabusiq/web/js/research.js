@@ -28,14 +28,64 @@ export async function project(ui, id, wanted) {
     asked.replaceChildren(h("div", { class: "beyond" }, h("p", { class: "tag" }, "Questions from your local AI. It has read no paper"), h("ol", {}, end.questions.map((q) => h("li", {}, q)))));
   });
 
-  // ---- searching: the app opens the catalogue in your browser, and contacts nothing itself
+  // ---- searching: catalogue and community searches open in the browser; GitHub API sends only these words
   const words = h("input", { type: "text", maxlength: 300, "aria-label": "Search words", placeholder: "Words to search for" });
-  const searching = stage.id === "search" && h("section", { class: "card stack" }, h("h2", {}, "Search"), words, h("div", { class: "row" }, x.catalogues.map((c) => h("button", { type: "button", class: "plain small", onclick: act(async () => {
+  const searchButtons = (sources) => h("div", { class: "row" }, sources.map((c) => h("button", { type: "button", class: "plain small", onclick: act(async () => {
     if (!words.value.trim()) throw new Problem("Type the words first.");
     const tab = open("", "_blank"); if (tab) tab.opener = null;
     try { const r = await post(`${api}/searches`, { words: words.value, catalogue: c }); tab ? tab.location.replace(r.url) : location.assign(r.url); } catch (e) { tab?.close(); throw e; }
     const kept = words.value; await ui.again(); const again = document.querySelector('input[aria-label="Search words"]'); if (again) again.value = kept;
-  }) }, c))), p("Each opens in your browser, with your own library access. Only these words are sent, and the search is written down.", "small soft"),
+  }) }, c)));
+  const repoWords = h("input", { type: "text", maxlength: 120, "aria-label": "GitHub repository search", placeholder: "e.g. federated learning edge aggregation" });
+  const repoSort = h("select", { "aria-label": "Sort GitHub repositories" },
+    h("option", { value: "stars" }, "Most stars"), h("option", { value: "updated" }, "Recent activity"), h("option", { value: "trending" }, "Star growth since last lookup"));
+  const repoLicense = h("select", { "aria-label": "GitHub repository license" },
+    h("option", { value: "open" }, "Recognized open-source license"), h("option", { value: "MIT" }, "MIT"), h("option", { value: "Apache-2.0" }, "Apache-2.0"),
+    h("option", { value: "BSD-3-Clause" }, "BSD-3-Clause"), h("option", { value: "GPL-3.0" }, "GPL-3.0"));
+  const repoResults = h("div", { class: "stack", "aria-live": "polite" });
+  const showRepos = (repositories, trendAvailable, unavailable = []) => {
+    const trendNote = repoSort.value === "trending"
+      ? p(trendAvailable ? "Trend means net stars since the previous daily snapshot for this project; it is not GitHub's official Trending list." : "No earlier snapshot yet. This lookup establishes the baseline; repeat it on another day to measure star growth.", "small soft")
+      : null;
+    const rows = repositories.map((r) => {
+      const license = r.license || "Not detected";
+      const change = r.star_change == null ? "No earlier snapshot" : `${r.star_change > 0 ? "+" : ""}${r.star_change} stars since ${r.previous_snapshot}`;
+      const save = button(x.findings.some((f) => f.tag === "lead" && f.url === r.url) ? "Lead already saved" : "Save as lead", async () => {
+        await post(`${api}/findings`, { tag: "lead", title: r.full_name, url: r.url, place: "Repository page",
+          text: "Public repository metadata only. Inspect the original project and the license that applies to its code and content before citing or reusing it." });
+        toast("Saved as an unchecked lead."); await ui.again();
+      }, "link");
+      if (x.findings.some((f) => f.tag === "lead" && f.url === r.url)) save.disabled = true;
+      return h("li", { class: "tight" }, h("div", { class: "row between" }, h("strong", {}, h("a", { href: r.url, target: "_blank", rel: "noopener noreferrer" }, r.full_name)),
+        h("span", { class: "small" }, `${r.stars.toLocaleString()} stars · ${license}`)), r.description && p(r.description, "small"),
+        p(`Last push: ${r.pushed_at ? new Date(r.pushed_at).toLocaleDateString() : "unknown"} · ${change}`, "small soft"), save);
+    });
+    repoResults.replaceChildren(p(`${repositories.length} public metadata result${repositories.length === 1 ? "" : "s"}. Search rankings are not a quality judgement.`, "small soft"),
+      ...(trendNote ? [trendNote] : []), ...(unavailable.length ? [p(`No longer public or unavailable: ${unavailable.join(", ")}`, "small soft")] : []),
+      ...(rows.length ? [h("ol", { class: "list" }, rows)] : [p("No matching public repositories. Try different words or a broader license filter.", "soft")]));
+  };
+  const repoSearch = button("Search public GitHub repositories", async () => {
+    if (!repoWords.value.trim()) throw new Problem("Type a specific repository topic first.");
+    repoResults.replaceChildren(p("Searching public repository metadata…", "soft"));
+    const result = await post(`${api}/github`, { query: repoWords.value, sort: repoSort.value, license: repoLicense.value });
+    showRepos(result.repositories, result.trend_available);
+  }, "main");
+  const starterSearch = button("Refresh the 11 repositories you shared", async () => {
+    repoResults.replaceChildren(p("Refreshing public metadata…", "soft"));
+    const result = await post(`${api}/github/starter-list`, { sort: repoSort.value });
+    showRepos(result.repositories, result.trend_available, result.unavailable);
+  });
+  const github = stage.id === "search" && h("section", { class: "card stack" }, h("h2", {}, "Open-source GitHub projects"),
+    p("Only the words you enter and public repository metadata go to api.github.com. The app does not send project notes, book text, or your GitHub credentials.", "small soft"),
+    p(["GitHub's official weekly Trending page: ", h("a", { href: x.github_weekly_trending, target: "_blank", rel: "noopener noreferrer" }, "open in your browser")], "small"),
+    h("label", { class: "field" }, h("span", {}, "Search words"), repoWords),
+    h("div", { class: "row" }, h("label", { class: "field" }, h("span", {}, "Sort"), repoSort), h("label", { class: "field" }, h("span", {}, "License"), repoLicense)),
+    h("div", { class: "row" }, repoSearch, starterSearch), repoResults,
+    p("Star growth starts after repeated lookups. GitHub's detected license applies to repository files it classifies, not automatically to interview books, quiz text, datasets, or paid services.", "small soft"));
+  const searching = stage.id === "search" && h("section", { class: "card stack" }, h("h2", {}, "Search original-source catalogues"), words,
+    searchButtons(x.catalogues), p("These open in your browser for your own library access. Only the words are sent, and the search is recorded.", "small soft"),
+    h("h3", {}, "Social and developer communities · discovery leads only"), searchButtons(x.discovery_sources || []),
+    p("Posts and community results can suggest search terms, but are not primary research evidence. Search is opened in your browser; nothing is scraped.", "small soft"),
     x.searches.length > 0 && h("ul", { class: "list" }, x.searches.map((s) => { const t = h("input", { type: "text", maxlength: 1000, value: s.outcome, placeholder: "What did it find? “Nothing” counts too", "aria-label": `What ${s.catalogue} found for ${s.words}`, onchange: act(async () => { await post(`${api}/searches/${s.id}`, { outcome: t.value }); toast("Saved."); }) }); return h("li", { class: "tight" }, h("span", {}, h("strong", {}, s.words), h("span", { class: "soft small" }, `  ${s.catalogue}, ${day(s.at)}`)), t); })));
 
   // ---- findings
@@ -76,7 +126,7 @@ export async function project(ui, id, wanted) {
   const save = (kind, text) => button(text, async () => { const r = await get(`${api}/export/${kind}`), a = h("a", { href: URL.createObjectURL(new Blob([r.text], { type: "text/plain" })), download: r.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, "link");
   const sure = h("span", {}, button("Remove this project", () => sure.replaceChildren("Everything in it will go. ", button("Remove it", async () => { await del(api); location.hash = "#/research"; }, "link"), " ", button("Keep it", () => ui.again(), "link")), "link"));
   ui.show(p(link("Research", "#/research"), "soft"), h("h1", {}, x.title), steps, p(stage.about, "lead"),
-    h("section", { class: "card stack" }, questions, h("div", { class: "row" }, challenge), asked), searching, matrix,
+    h("section", { class: "card stack" }, questions, h("div", { class: "row" }, challenge), asked), searching, github, matrix,
     h("section", { class: "card stack" }, h("h2", {}, "Findings"), here.length > 0 && h("ul", { class: "list" }, here.map(line)), h("details", { open: !here.length && stage.id !== "idea" }, h("summary", {}, "Add a finding"), editor()), rest.length > 0 && h("details", {}, h("summary", {}, `Other findings in this project: ${rest.length}`), h("ul", { class: "list" }, rest.map(line)))),
     h("section", { class: "card stack" }, h("h2", {}, stage.todo.length ? "Still to do here" : "Nothing obvious is missing here"), stage.todo.length ? h("ul", {}, stage.todo.map((t) => h("li", {}, t))) : p("That is not a judgement of the work. Have someone who knows the field read it.", "soft"),
       x.stage !== stage.id && h("div", {}, button("I am working on this stage now", async () => { await post(api, { stage: stage.id }); await ui.again(); }))),

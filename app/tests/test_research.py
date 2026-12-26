@@ -1,4 +1,6 @@
 """Research projects: what may be called checked, what is still missing, and what leaves with an export."""
+from unittest.mock import patch
+
 from .test_courses import CourseCase
 from syllabusiq.library import Refused
 
@@ -58,6 +60,48 @@ class Project(CourseCase):
         self.assertEqual([t for t in self.todo("search") if not t.startswith("Answer")], [])
         with self.assertRaises(Refused):
             self.r.searched(self.n, "a", "Evil Catalogue")
+
+    def test_public_repository_search_is_a_lead_and_star_growth_uses_project_snapshots(self):
+        rows = [
+            {"full_name": "org/a", "url": "https://github.com/org/a", "description": "", "stars": 100, "license": "MIT", "updated_at": "", "pushed_at": ""},
+            {"full_name": "org/b", "url": "https://github.com/org/b", "description": "", "stars": 10, "license": "Apache-2.0", "updated_at": "", "pushed_at": ""},
+        ]
+        with patch("syllabusiq.public_github.search_repositories", return_value=rows):
+            first = self.r.github_search(self.n, "vectors", "stars", "open")
+        self.assertFalse(first["trend_available"])
+        self.assertEqual(self.r.page(self.n)["findings"], [])
+        self.later(1)
+        changed = [rows[0] | {"stars": 101}, rows[1] | {"stars": 20}]
+        with patch("syllabusiq.public_github.search_repositories", return_value=changed):
+            second = self.r.github_search(self.n, "vectors", "trending", "open")
+        self.assertTrue(second["trend_available"])
+        self.assertEqual([r["full_name"] for r in second["repositories"]], ["org/b", "org/a"])
+        self.assertEqual([r["star_change"] for r in second["repositories"]], [10, 1])
+        self.assertTrue(all(r["trend_days"] == 1 for r in second["repositories"]))
+        searches = self.r.page(self.n)["searches"]
+        self.assertEqual(searches[0]["catalogue"], "GitHub repository API")
+        self.assertIn("not verified evidence", searches[0]["outcome"])
+        self.assertIn("research_repo_snapshots", self.app.export()["tables"])
+        self.r.remove(self.n)
+        self.assertEqual(self.store.one("SELECT count(*) AS n FROM research_repo_snapshots")["n"], 0)
+
+    def test_starter_refresh_refuses_unknown_sort_before_network_access(self):
+        with patch("syllabusiq.public_github.starter_repositories") as refresh:
+            with self.assertRaises(Refused):
+                self.r.github_starters(self.n, "newest")
+        refresh.assert_not_called()
+
+    def test_social_discovery_links_are_not_original_evidence(self):
+        page = self.r.page(self.n)
+        self.assertEqual(len(page["discovery_sources"]), 10)
+        self.assertEqual(page["github_weekly_trending"], "https://github.com/trending?since=weekly")
+        self.r.searched(self.n, "one", "X")
+        self.r.searched(self.n, "two", "Reddit")
+        self.assertTrue(any("at least two catalogues" in item for item in self.todo("search")))
+        for host in ("x.com", "reddit.com", "linkedin.com", "facebook.com", "instagram.com", "tiktok.com",
+                     "youtube.com", "dev.to", "stackoverflow.com", "news.ycombinator.com", "algolia.com"):
+            with self.subTest(host=host), self.assertRaises(Refused):
+                self.paper(url=f"https://{host}/post/1")
 
     def test_learning_for_a_project_comes_from_the_course(self):
         f = self.add()["file_id"]

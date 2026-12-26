@@ -141,11 +141,14 @@ class Hostile(CourseCase):
             courses.fetch("somewhere-else")
         self.assertEqual(self.store.one("SELECT count(*) AS n FROM books")["n"], 0)
 
-    def test_the_fetcher_knows_one_address_and_follows_nothing(self):
+    def test_outbound_requests_stay_in_explicit_restricted_boundaries(self):
         text = courses.WORKER.read_text("utf-8")
         self.assertIn("class Stay", text)
         used = [p.name for p in (courses.WORKER.parents[1] / "syllabusiq").glob("*.py") if "urllib.request" in p.read_text("utf-8")]
-        self.assertEqual(used, [], "only the fetcher may contact the internet")
+        self.assertEqual(used, ["public_github.py"], "application requests must use the restricted GitHub boundary")
+        github = (courses.WORKER.parents[1] / "syllabusiq" / "public_github.py").read_text("utf-8")
+        self.assertIn('API = "https://api.github.com"', github)
+        self.assertIn("class _GitHubRedirect", github)
 
 
 class OverHttp(test_server.Http):

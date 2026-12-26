@@ -8,9 +8,11 @@ import socket
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from .helpers import AppCase, make_pdf
 from syllabusiq.server import WEB, Server
+from syllabusiq.public_github import SourceUnavailable
 
 
 class Http(AppCase):
@@ -77,6 +79,29 @@ class Http(AppCase):
             r, data = self.ask(method, path, body)
             self.assertEqual(r.status, 400, (path, data))
             self.assertTrue(json.loads(data)["error"])
+
+    def test_github_search_requires_explicit_words_and_records_only_a_lead_search(self):
+        project = self.app.research.create("Research title", "Private project note")
+        rows = [{"full_name": "org/example", "url": "https://github.com/org/example", "description": "public metadata",
+                 "stars": 12, "license": "MIT", "updated_at": "", "pushed_at": ""}]
+        with patch("syllabusiq.public_github.search_repositories", return_value=rows) as lookup:
+            result = self.ok("POST", f"/api/research/{project}/github", {"query": "explicit words", "sort": "stars", "license": "open"})
+        lookup.assert_called_once_with("explicit words", "stars", "open")
+        self.assertEqual(result["repositories"][0]["full_name"], "org/example")
+        self.assertEqual(self.app.research.page(project)["findings"], [])
+        self.assertEqual(self.app.research.page(project)["searches"][0]["words"], "explicit words")
+        with patch("syllabusiq.public_github.search_repositories") as lookup:
+            r, data = self.ask("POST", f"/api/research/{project}/github", {"query": "x", "sort": "popular", "license": "open"})
+        self.assertEqual(r.status, 400)
+        self.assertIn("sort", json.loads(data)["error"].lower())
+        lookup.assert_not_called()
+
+    def test_github_network_failures_are_not_reported_as_empty_results(self):
+        project = self.app.research.create("Research title")
+        with patch("syllabusiq.public_github.search_repositories", side_effect=SourceUnavailable("GitHub is unavailable.")):
+            r, data = self.ask("POST", f"/api/research/{project}/github", {"query": "explicit words", "sort": "stars", "license": "open"})
+        self.assertEqual(r.status, 502)
+        self.assertIn("unavailable", json.loads(data)["error"])
 
     def test_paths_outside_the_web_folder(self):
         for path in ("/../server.py", "/%2e%2e/server.py", "/..%5cserver.py", "/js/../../store.py", "/files/../syllabusiq.db", "/files/%2e%2e%2fsyllabusiq.db", "/syllabusiq.db"):

@@ -17,6 +17,7 @@ from .content import BadContent
 from .engine import SKILLS
 from .library import Refused
 from .localai import AIError
+from .public_github import SourceUnavailable
 from .tutor import ASKS, CODE_ASKS, LANGUAGES, MODES
 from .service import FEEDBACK, Service
 from .store import StoreError
@@ -347,7 +348,7 @@ def _(a, d, n):
 # ---- the local AI
 
 def unlocked(f):
-    """For anything that waits for Ollama: the rest of the app keeps working meanwhile."""
+    """For slow external work: other requests can continue while it waits."""
     f.unlocked = True
     return f
 
@@ -591,6 +592,19 @@ def _(a, d, n):
     return {"url": a.research.searched(int(n), d.text("words", 300), d.text("catalogue", 60))}
 
 
+@route("POST", "/api/research/{n}/github")
+@unlocked
+def _(a, d, n):
+    return a.research.github_search(int(n), d.text("query", 120).strip(), d.choice("sort", ("stars", "updated", "trending")),
+                                    d.choice("license", ("open", *research.public_github.LICENSE_QUALIFIERS)))
+
+
+@route("POST", "/api/research/{n}/github/starter-list")
+@unlocked
+def _(a, d, n):
+    return a.research.github_starters(int(n), d.choice("sort", ("stars", "updated", "trending")))
+
+
 @route("POST", "/api/research/{n}/searches/{n}")
 def _(a, d, n, search):
     a.research.outcome(int(n), int(search), d.text("outcome", 1000, False).strip())
@@ -770,6 +784,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, {"error": "Not found."})
         except (Refused, BadContent, StoreError, AIError) as e:
             self.send(400, {"error": str(e)})
+        except SourceUnavailable as e:
+            self.send(502, {"error": str(e)})
         except (ConnectionError, TimeoutError):
             self.close_connection = True
         except Exception as e:
