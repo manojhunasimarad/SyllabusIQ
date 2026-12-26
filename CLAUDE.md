@@ -2,7 +2,7 @@
 
 Local-first AI professor for textbooks. Goal: conceptual mastery, not page completion.
 
-**Status: architecture approved; M0 measured. Do not write application code until the owner approves M1 in `PROJECT_STATUS.md`.**
+**Status: local application development is approved; R0's manual review is paused. `PROJECT_STATUS.md` is chronological: follow its latest dated update and do not infer approval for a different phase or expanded scope.**
 
 This folder is its own project. The research-repository rules in `D:\sem3_4\CLAUDE.md` about literature and `ai-systems-lab` do not govern SyllabusIQ. Its warnings about not recursively scanning `D:\sem3_4` still apply.
 
@@ -20,6 +20,13 @@ This folder is its own project. The research-repository rules in `D:\sem3_4\CLAU
 8. Mastery changes only from assessed attempts. The student can override any grade or suggestion.
 9. Ask before paid services, major architecture changes or new long-running services.
 10. Never report something as working without running it.
+
+## Public-source discovery boundary
+
+- `app/syllabusiq/public_github.py` is the only outbound GitHub API boundary. It is unauthenticated and pinned to `api.github.com`; only the learner's explicit search terms and public repository metadata may cross it. Do not send notes, book text, credentials or local learning history.
+- `app/syllabusiq/research.py` defines ten browser-only social/developer searches. Do not scrape those sites or treat their results as verified evidence. Saving a repository creates a research lead, not an endorsement or verified source.
+- GitHub license filters use detected repository metadata, not a legal review of every file, dataset, quiz or document. Measured star growth is a daily snapshot delta, not GitHub's official Trending ranking or a measure of quality. The official weekly Trending page is linked separately.
+- GitHub HTTP tests use mocked responses; do not describe them as a live API integration test. Preserve explicit error responses and the allowlisted host/redirect rules when changing the boundary.
 
 ## Highlight colours
 Green core concept; blue mathematics; yellow interview-relevant; purple advanced or edge case; orange application; grey supplementary; red knowledge gap. Conceptual and interview importance are separate fields.

@@ -53,7 +53,7 @@ It does keep what a later experiment would need. Each time a session starts, the
 | ID | State |
 |---|---|
 | S-1 this laptop only, S-3 other websites refused, S-5 safe content, S-6 backup and restore, S-7 delete everything, S-8 private logs | Tested by `app/tests` |
-| S-2 no outside requests | Tested for the pages and in a browser run. **Not yet run on Windows with networking off** |
+| S-2 restricted outbound requests | Browser pages and the public-source boundary are tested; only the isolated course fetcher and fixed-host GitHub metadata boundary can make requests. **Not yet run on Windows with networking off** |
 | S-4 PDF safety | Damaged, oversized and non-PDF files are refused, and reading runs in its own process. **A hostile PDF has not been tested:** opening one relies on the browser's own protection, and links inside a PDF do work |
 | S-9 nothing private in Git | `data/` is ignored, as are PDFs and databases. **There is no automatic check before a commit** |
 
@@ -96,3 +96,4 @@ It does keep what a later experiment would need. Each time a session starts, the
 | **BD-31** | Ticks on lessons and exercises are the owner's word. They order what to learn first, and are never evidence of understanding |
 | **BD-32** | Research: the nine tags of the owner's own worked example, with rules in code. The app opens catalogues in the owner's browser and contacts none itself, so institutional access works and no conflict with "local only" remains |
 | **BD-33** | The local AI criticises research notes only with questions and remarks. They are labelled, and never saved as findings |
+| **BD-34** | The owner approved an opt-in public GitHub repository search in Research. Only explicit search words and public repository metadata go through `app/syllabusiq/public_github.py` to `api.github.com`; no credentials, project notes or book text are sent. Social/community searches still open in the browser and are never scraped. Results stay leads until the owner checks the original; daily star snapshots are local and project-scoped. This is the only exception to BD-32's no-outbound-requests rule |

@@ -33,6 +33,10 @@ Everything is in `data\` in the project folder. Git ignores it.
 
 **All of this is on one disk.** Use Settings, "Export everything as a file", and copy the file somewhere else now and then.
 
+### Optional public-source searches
+
+Research catalogues and social/community searches open in your browser. The opt-in GitHub repository search sends only the words you enter to `api.github.com` and stores returned public metadata and star snapshots in this app's local database. It does not send project notes, book text or GitHub credentials. Social sites are not scraped, and their results are discovery leads, not verified evidence.
+
 ## How progress works
 
 | State | Means |

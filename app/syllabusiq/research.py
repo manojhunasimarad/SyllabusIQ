@@ -2,7 +2,8 @@
 
 The method is the owner's own, from a worked example: every finding carries one of nine tags, a search result or AI summary is never
 evidence, and nothing counts as checked until the original was opened. Code keeps these rules. It never judges whether an idea is good or new.
-This module contacts nothing: searches open in the owner's browser, and only the words are written down here.
+Catalogue and community searches open in the owner's browser. An explicit GitHub repository query uses the restricted public-metadata
+gateway; project notes, book text and credentials are never sent.
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ import re
 from datetime import date, timedelta
 from urllib.parse import quote_plus, urlsplit
 
-from . import textbook
+from . import public_github, textbook
 from .library import Refused
 from .localai import AIError
 from .store import Store, now
@@ -54,11 +55,28 @@ STAGES = [
 ]
 STAGE = {s[0]: s for s in STAGES}
 QUESTIONS = {q: s[0] for s in STAGES for q, _ in s[3]}
-CATALOGUES = {"Google Scholar": "https://scholar.google.com/scholar?q={}", "Semantic Scholar": "https://www.semanticscholar.org/search?q={}", "arXiv": "https://arxiv.org/search/?query={}&searchtype=all", "OpenAlex": "https://openalex.org/works?search={}",
-              "Crossref": "https://search.crossref.org/search/works?q={}&from_ui=yes", "IEEE Xplore": "https://ieeexplore.ieee.org/search/searchresult.jsp?queryText={}", "ACM Digital Library": "https://dl.acm.org/action/doSearch?AllField={}",
-              "Springer": "https://link.springer.com/search?query={}", "ScienceDirect": "https://www.sciencedirect.com/search?qs={}"}
+RESEARCH_CATALOGUES = {"Google Scholar": "https://scholar.google.com/scholar?q={}", "Semantic Scholar": "https://www.semanticscholar.org/search?q={}", "arXiv": "https://arxiv.org/search/?query={}&searchtype=all", "OpenAlex": "https://openalex.org/works?search={}",
+                       "Crossref": "https://search.crossref.org/search/works?q={}&from_ui=yes", "IEEE Xplore": "https://ieeexplore.ieee.org/search/searchresult.jsp?queryText={}", "ACM Digital Library": "https://dl.acm.org/action/doSearch?AllField={}",
+                       "Springer": "https://link.springer.com/search?query={}", "ScienceDirect": "https://www.sciencedirect.com/search?qs={}",
+                       "GitHub": "https://github.com/search?q={}&type=repositories"}
+ACADEMIC_CATALOGUES = frozenset(RESEARCH_CATALOGUES) - {"GitHub"}
+SOCIAL_CATALOGUES = {
+    "X": "https://x.com/search?q={}",
+    "Reddit": "https://www.reddit.com/search/?q={}",
+    "LinkedIn": "https://www.linkedin.com/search/results/content/?keywords={}",
+    "Facebook": "https://www.facebook.com/search/top/?q={}",
+    "YouTube": "https://www.youtube.com/results?search_query={}",
+    "Instagram": "https://www.instagram.com/explore/search/keyword/?q={}",
+    "TikTok": "https://www.tiktok.com/search?q={}",
+    "Hacker News": "https://hn.algolia.com/?q={}",
+    "Stack Overflow": "https://stackoverflow.com/search?q={}",
+    "DEV Community": "https://dev.to/search?q={}",
+}
+API_CATALOGUE = "GitHub repository API"
+GITHUB_WEEKLY_TRENDING = "https://github.com/trending?since=weekly"
+CATALOGUES = {**RESEARCH_CATALOGUES, **SOCIAL_CATALOGUES, API_CATALOGUE: "https://github.com/search?q={}&type=repositories"}
 # An answer from one of these is about sources. It is not one.
-NOT_ORIGINALS = re.compile(r"(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|perplexity\.ai|chatgpt\.com|openai\.com|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|wikipedia\.org|medium\.com|towardsdatascience\.com|quora\.com|reddit\.com|youtube\.com|youtu\.be)$")
+NOT_ORIGINALS = re.compile(r"(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|perplexity\.ai|chatgpt\.com|openai\.com|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|wikipedia\.org|medium\.com|towardsdatascience\.com|quora\.com|reddit\.com|youtube\.com|youtu\.be|x\.com|twitter\.com|linkedin\.com|facebook\.com|instagram\.com|tiktok\.com|dev\.to|ycombinator\.com|stackoverflow\.com|algolia\.com)$")
 OLD_DAYS = 30
 DETAILS = ("severity", "affects", "alternatives", "cost", "deadline", "method", "data", "result", "limits")
 
@@ -152,14 +170,62 @@ class Research:
 
     def searched(self, n, words, catalogue) -> str:
         """Writes down what was looked for and where, and gives the address for the owner's browser."""
+        return self._record_search(n, words, catalogue)[1]
+
+    def _record_search(self, n, words, catalogue) -> tuple[int, str]:
         self._project(n)
         if catalogue not in CATALOGUES:
             raise Refused("Choose a catalogue.")
-        self.s.run("INSERT INTO research_searches (project_id, words, catalogue, at) VALUES (?,?,?,?)", n, words.strip(), catalogue, now())
-        return CATALOGUES[catalogue].format(quote_plus(words.strip()))
+        result = self.s.run("INSERT INTO research_searches (project_id, words, catalogue, at) VALUES (?,?,?,?)", n, words.strip(), catalogue, now())
+        return result.lastrowid, CATALOGUES[catalogue].format(quote_plus(words.strip()))
 
     def outcome(self, n, search_id, text):
         self.s.run("UPDATE research_searches SET outcome = ? WHERE id = ? AND project_id = ?", text, search_id, n)
+
+    def _snapshot_repositories(self, n, repositories: list[dict]) -> list[dict]:
+        today = self.today().isoformat()
+        out = []
+        with self.s.write() as s:
+            for repo in repositories:
+                previous = s.one("SELECT captured_on, stars FROM research_repo_snapshots WHERE project_id = ? AND repository = ? AND captured_on < ? ORDER BY captured_on DESC LIMIT 1",
+                                 n, repo["full_name"], today)
+                change, days = None, None
+                if previous:
+                    change = repo["stars"] - previous["stars"]
+                    days = (self.today() - date.fromisoformat(previous["captured_on"])).days
+                s.run("INSERT INTO research_repo_snapshots (project_id, repository, captured_on, stars) VALUES (?,?,?,?) "
+                      "ON CONFLICT(project_id, repository, captured_on) DO UPDATE SET stars = excluded.stars",
+                      n, repo["full_name"], today, repo["stars"])
+                out.append(repo | {"star_change": change, "trend_days": days, "previous_snapshot": previous["captured_on"] if previous else None})
+        return out
+
+    def github_search(self, n, query, sort="stars", license_filter="open") -> dict:
+        """Search public repository metadata for explicit words; save only metadata snapshots."""
+        with self.s.lock:
+            self._project(n)
+        repositories = public_github.search_repositories(query, sort, license_filter)
+        with self.s.lock:
+            self._project(n)
+            repositories = self._snapshot_repositories(n, repositories)
+            repositories = public_github.sort_starters(repositories, sort)
+            search_id, _ = self._record_search(n, query.strip(), API_CATALOGUE)
+            self.outcome(n, search_id, f"{len(repositories)} public repository metadata results. Search results are leads, not verified evidence.")
+        return {"repositories": repositories[:30], "trend_available": any(r["star_change"] is not None for r in repositories)}
+
+    def github_starters(self, n, sort="stars") -> dict:
+        """Refresh the user's supplied public repository list without copying its contents."""
+        if sort not in ("stars", "updated", "trending"):
+            raise Refused("Choose a supported sort.")
+        with self.s.lock:
+            self._project(n)
+        repositories, unavailable = public_github.starter_repositories()
+        with self.s.lock:
+            self._project(n)
+            repositories = self._snapshot_repositories(n, repositories)
+            repositories = public_github.sort_starters(repositories, sort)
+            search_id, _ = self._record_search(n, "User-provided starter repository list", API_CATALOGUE)
+            self.outcome(n, search_id, f"Refreshed public metadata for {len(repositories)} repositories. Repositories remain leads; license and contents need separate inspection.")
+        return {"repositories": repositories, "unavailable": unavailable, "trend_available": any(r["star_change"] is not None for r in repositories)}
 
     # ------------------------------------------------------------ the whole project
     def page(self, n) -> dict:
@@ -171,7 +237,8 @@ class Research:
         links = self.s.all("SELECT * FROM research_links WHERE project_id = ? ORDER BY id", n)
         todo = self.todo(answers, findings, searches)
         return p | {"stages": [{"id": k, "name": name, "about": about, "questions": [{"id": q, "text": t, "answer": answers.get(q, "")} for q, t in questions], "tags": tags, "todo": todo[k]} for k, name, about, questions, tags in STAGES],
-                    "tags": {k: {"name": v[0], "about": v[1], "needs": v[2]} for k, v in TAGS.items()}, "findings": findings, "searches": searches, "catalogues": list(CATALOGUES),
+                    "tags": {k: {"name": v[0], "about": v[1], "needs": v[2]} for k, v in TAGS.items()}, "findings": findings, "searches": searches,
+                    "catalogues": list(RESEARCH_CATALOGUES), "discovery_sources": list(SOCIAL_CATALOGUES), "github_weekly_trending": GITHUB_WEEKLY_TRENDING,
                     "links": links, "learn": self.learn(links), "suggested": [t for t in self.courses.suggest_topics(" ".join([p["title"], *(answers.get(k, "") for k in ("problem", "rq", "hypothesis", "words"))])) if not any(x["kind"] == "topic" and x["ref"] == t["id"] for x in links)]}
 
     @staticmethod
@@ -182,7 +249,7 @@ class Research:
         papers = {f["url"].rstrip("/").lower() for f in of("verified")}
         if "?" not in answers.get("rq", "?"):
             out["question"].append("Your research question does not ask anything yet. End it with a question mark.")
-        if len({s["catalogue"] for s in searches}) < 2:
+        if len({s["catalogue"] for s in searches if s["catalogue"] in ACADEMIC_CATALOGUES}) < 2:
             out["search"].append("Search at least two catalogues.")
         if len({s["words"].lower() for s in searches}) < 3:
             out["search"].append("Search with at least three different sets of words.")
